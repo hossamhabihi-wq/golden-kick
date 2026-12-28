@@ -174,6 +174,65 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .rbtn:active{transform:scale(.94)}
 .rbtn.shoot:active,.rbtn.through:active,.rbtn.pass:active,.rbtn.sprint:active{filter:brightness(1.3)}
 
+
+.hub{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.hub .card{min-height:86px;padding:11px;display:flex;flex-direction:column;justify-content:flex-end;border-radius:14px}
+.hub .card h3{font-size:12.5px}
+.hub .card small{font-size:9px}
+.hub .card.live{border-color:rgba(247,207,92,.45);background:linear-gradient(150deg,#2a5a9e,#12305c 60%,#0b1c38)}
+.hub .card.live:after{content:"";position:absolute;inset:0;background:radial-gradient(70% 60% at 80% 15%,rgba(247,207,92,.3),transparent 70%)}
+.tag2{position:absolute;top:8px;right:8px;font-size:7.5px;font-weight:900;letter-spacing:1px;padding:3px 6px;border-radius:4px;z-index:2}
+.tag2.now{background:linear-gradient(180deg,#8ef0a8,#2fbf63);color:#062b16}
+.tag2.soon{background:rgba(255,255,255,.14);color:#c9d6ea}
+.llist{padding:2px 12px 90px;overflow-y:auto;flex:1}
+.crow{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:11px;margin-bottom:7px;
+  background:linear-gradient(160deg,#132b50,#0a1930);border:1px solid rgba(255,255,255,.07)}
+.crow .cbid{width:26px;height:30px;flex:0 0 auto}
+.crow b{font-size:12px;font-weight:800;display:block}
+.crow span{font-size:9px;color:#8ea4cc;letter-spacing:.5px}
+.crow .pill2{margin-left:auto;font-size:8px;font-weight:900;letter-spacing:.6px;padding:4px 7px;border-radius:5px;
+  background:rgba(255,255,255,.08);color:#9db0d4}
+.crow .pill2.no{background:rgba(255,150,150,.14);color:#ffb3b3}
+.stab{flex:1;overflow-y:auto;padding:0 8px 84px}
+.stab table{width:100%;border-collapse:collapse;font-size:10.5px}
+.stab th{font-size:8.5px;letter-spacing:.6px;color:#8ea4cc;font-weight:900;padding:7px 3px;text-align:center;position:sticky;top:0;background:#0a1526}
+.stab th.l{text-align:left;padding-left:6px}
+.stab td{padding:7px 3px;text-align:center;border-top:1px solid rgba(255,255,255,.05)}
+.stab td.l{text-align:left;padding-left:6px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:96px}
+.stab tr.me td{background:rgba(247,207,92,.12);color:#ffe694;font-weight:800}
+.stab .rk2{color:#8ea4cc;font-weight:900;width:16px}
+.roundbar{display:flex;align-items:center;gap:8px;padding:8px 12px}
+.roundbar .btn2{flex:1;padding:11px;border:0;border-radius:11px;font-size:11px;font-weight:900;letter-spacing:1px;
+  color:#0b1730;background:linear-gradient(180deg,#ffe694,#e3ac33);box-shadow:0 3px 0 #9c6f14}
+.roundbar .btn2:active{transform:translateY(2px)}
+.tbar{display:flex;gap:6px;padding:6px 12px}
+.tbar input{flex:1;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);border-radius:9px;
+  padding:9px 11px;color:#eef2ff;font-size:11.5px;outline:none}
+.chips{display:flex;gap:6px;padding:2px 12px 8px;overflow-x:auto}
+.chip{flex:0 0 auto;font-size:9.5px;font-weight:900;letter-spacing:.6px;padding:6px 10px;border-radius:99px;
+  background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.1);color:#a7b8d6}
+.chip.on{background:linear-gradient(180deg,#ffe694,#e3ac33);color:#0b1730;border-color:transparent}
+.tlist{flex:1;overflow-y:auto;padding:0 12px 88px}
+.trow{display:flex;align-items:center;gap:9px;padding:9px;border-radius:11px;margin-bottom:7px;
+  background:linear-gradient(160deg,#132b50,#0a1930);border:1px solid rgba(255,255,255,.07)}
+.trow .rt{font-size:14px;font-weight:900;color:#f7cf5c;width:24px;text-align:center}
+.trow b{font-size:11.5px;font-weight:800;display:block}
+.trow span{font-size:8.5px;color:#8ea4cc;letter-spacing:.5px}
+.trow .buy{margin-left:auto;font-size:9px;font-weight:900;letter-spacing:.5px;padding:7px 10px;border-radius:8px;border:0;
+  color:#0b1730;background:linear-gradient(180deg,#ffe694,#e3ac33)}
+.trow .buy:disabled{opacity:.4}
+.modal{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:22px;
+  background:rgba(3,8,16,.78);z-index:50}
+.modal.on{display:flex}
+.modal .box{width:100%;border-radius:16px;padding:16px;background:linear-gradient(160deg,#16305a,#0a1830);
+  border:1px solid rgba(247,207,92,.4);text-align:center}
+.modal h3{font-size:15px;font-weight:900;letter-spacing:.5px}
+.modal p{font-size:11px;color:#a7b8d6;margin-top:8px;line-height:1.6}
+.modal .acts{display:flex;gap:8px;margin-top:13px}
+.modal .acts button{flex:1;padding:11px;border-radius:10px;border:0;font-size:11px;font-weight:900;letter-spacing:.6px}
+.modal .ok{background:linear-gradient(180deg,#ffe694,#e3ac33);color:#0b1730}
+.modal .no{background:rgba(255,255,255,.08);color:#cdd9ee;border:1px solid rgba(255,255,255,.14)}
+
 /* ---------- result ---------- */
 #screen-result{align-items:center;justify-content:center;padding:24px;text-align:center}
 .resbox{width:100%;border-radius:20px;padding:22px 16px;background:linear-gradient(160deg,#16305a,#0a1830);
@@ -226,35 +285,17 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <div class="tag">SEASON 1</div>
     </div>
 
-    <div class="sect"><h2>GAME MODES</h2></div>
-    <div class="mode">
-      <button class="card big" onclick="startMatch()">
-        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="#f7cf5c" stroke-width="1.8">
-          <circle cx="12" cy="12" r="9"/><path d="M12 7l4 3-1.5 5h-5L8 10z"/></svg>
-        <h3>QUICK MATCH</h3>
-        <small>Play now · 3 min</small>
-      </button>
-      <div style="display:flex;flex-direction:column;gap:11px;flex:1">
-        <button class="card small locked" onclick="soon()">
-          <span class="soon">SOON</span><h3>CAREER</h3><small>Build a club</small>
-        </button>
-        <button class="card small locked" onclick="soon()">
-          <span class="soon">SOON</span><h3>CHALLENGES</h3><small>Daily tasks</small>
-        </button>
-      </div>
-    </div>
-
-    <div class="row2">
-      <button class="tile" onclick="go('squad')">
-        <div class="sq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f7cf5c" stroke-width="2">
-          <path d="M12 3l7 4v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V7z"/></svg></div>
-        <div><b>MY SQUAD</b><span>11 players</span></div>
-      </button>
-      <button class="tile" onclick="go('board')">
-        <div class="sq"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f7cf5c" stroke-width="2">
-          <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></div>
-        <div><b>LEADERBOARD</b><span>Your records</span></div>
-      </button>
+    <div class="sect"><h2>GAME MODES</h2><span style="font-size:9px;color:#8ea4cc;font-weight:800">SEASON 1</span></div>
+    <div class="hub">
+      <button class="card live" onclick="startMatch()"><span class="tag2 now">LIVE</span><h3>QUICK MATCH</h3><small>3 minutes</small></button>
+      <button class="card live" onclick="go('squad')"><span class="tag2 now">LIVE</span><h3>MY CLUB</h3><small>Squad · formation</small></button>
+      <button class="card live" onclick="go('transfers')"><span class="tag2 now">LIVE</span><h3>TRANSFERS</h3><small>Buy · sell</small></button>
+      <button class="card live" onclick="go('league')"><span class="tag2 now">LIVE</span><h3>EGYPTIAN LEAGUE</h3><small>20 clubs</small></button>
+      <button class="card live" onclick="go('standings')"><span class="tag2 now">LIVE</span><h3>STANDINGS</h3><small>Table</small></button>
+      <button class="card locked" onclick="soon('Career')"><span class="tag2 soon">SOON</span><h3>CAREER</h3><small>Manager mode</small></button>
+      <button class="card locked" onclick="soon('Challenges')"><span class="tag2 soon">SOON</span><h3>CHALLENGES</h3><small>Scenarios</small></button>
+      <button class="card locked" onclick="soon('Store')"><span class="tag2 soon">SOON</span><h3>STORE</h3><small>Packs · kits</small></button>
+      <button class="card locked" onclick="soon('Settings')"><span class="tag2 soon">SOON</span><h3>SETTINGS</h3><small>Controls · audio</small></button>
     </div>
 
     <div class="sect"><h2>TOP RATED</h2><span style="font-size:9.5px;color:#f7cf5c;font-weight:800;letter-spacing:1px">HOSSAM FC</span></div>
@@ -298,7 +339,9 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
   <div class="hdr">
     <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
     <div style="flex:1"><div class="name">MY SQUAD</div><div class="sub">4-3-3 · 1ST XI</div></div>
-    <div class="pill"><i class="dot"></i><span id="ovr">OVR 72</span></div>
+    <div class="pill"><i class="dot"></i><span id="coinsPill">0</span></div>
+    <button class="pill" onclick="cycleFormation()" style="padding:6px 9px"><span id="formLabel">4-3-3</span></button>
+    <div class="pill"><i class="dot blue"></i><span id="ovr">OVR 72</span></div>
   </div>
   <div class="squadwrap">
     <div class="stripes"></div>
@@ -354,6 +397,42 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>RANKS</button>
   </nav>
 </section>
+
+
+<section class="screen" id="screen-league">
+  <div class="hdr">
+    <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
+    <div style="flex:1"><div class="name">EGYPTIAN LEAGUE</div><div class="sub">2026/27 · 20 CLUBS</div></div>
+    <button class="pill" onclick="go('standings')" style="padding:6px 9px">TABLE</button>
+  </div>
+  <div class="llist" id="leaguelist"></div>
+</section>
+
+<section class="screen" id="screen-standings">
+  <div class="hdr">
+    <button class="pill" onclick="go('league')" style="padding:6px 9px">&#8592;</button>
+    <div style="flex:1"><div class="name">STANDINGS</div><div class="sub" id="roundlabel">MATCHWEEK 0</div></div>
+  </div>
+  <div class="roundbar"><button class="btn2" onclick="playRound()">SIMULATE NEXT MATCHWEEK</button></div>
+  <div class="stab" id="standbody"></div>
+</section>
+
+<section class="screen" id="screen-transfers">
+  <div class="hdr">
+    <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
+    <div style="flex:1"><div class="name">TRANSFERS</div><div class="sub">FREE AGENTS MARKET</div></div>
+    <div class="pill"><i class="dot"></i><span id="tcoins">0</span></div>
+  </div>
+  <div class="tbar"><input id="tsearch" placeholder="Search player name" oninput="renderTransfers()"></div>
+  <div class="chips" id="tchips"></div>
+  <div class="tlist" id="tlist"></div>
+</section>
+
+<div class="modal" id="modal"><div class="box">
+  <h3 id="mTitle">Negotiation</h3>
+  <p id="mText"></p>
+  <div class="acts"><button class="no" onclick="closeModal()">CANCEL</button><button class="ok" id="mOk">MAKE OFFER</button></div>
+</div></div>
 
 <!-- ================= MATCH ================= -->
 <section class="screen" id="screen-match">
@@ -449,12 +528,15 @@ function bustSVG(pl, kit, kit2){
 
 var current = "home";
 function go(name){
-  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",match:"screen-match",result:"screen-result"};
+  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",league:"screen-league",standings:"screen-standings",transfers:"screen-transfers",match:"screen-match",result:"screen-result"};
   for (var k in ids){ document.getElementById(ids[k]).classList.remove("on"); }
   document.getElementById(ids[name]).classList.add("on");
   current = name;
   if (name === "squad") renderSquad();
   if (name === "board") renderBoard();
+  if (name === "league" && window.renderLeague) renderLeague();
+  if (name === "standings" && window.renderStandings) renderStandings();
+  if (name === "transfers" && window.renderTransfers) renderTransfers();
   if (name !== "match" && M) { M.running = false; }
 }
 function soon(){ flash("Coming in the next update"); }
@@ -468,7 +550,7 @@ function renderSquad(){
   var html = "";
   for (var i=0;i<SLOTS.length;i++){
     var idx = SLOTS[i][0], pl = SQUAD[idx];
-    html += '<div class="slot" style="left:'+SLOTS[i][1]+'%;top:'+SLOTS[i][2]+'%" onclick="openPlayer('+idx+')">'
+    html += '<div class="slot" style="left:'+SLOTS[i][1]+'%;top:'+SLOTS[i][2]+'%" onclick="tapCard('+idx+')">'
       + '<div class="gcard'+(pl.p==="GK"?" gk":"")+'"><div class="inner"><div class="shine"></div>'
       + '<div class="rate">'+pl.r+'</div><div class="pos">'+pl.p+'</div>'
       + '<svg class="crestmini" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#f7cf5c"/></svg>'
@@ -489,6 +571,7 @@ function openPlayer(i){
   var h = '<div><span>Club</span><b>HOSSAM FC</b></div><div><span>Kit number</span><b>'+pl.no+'</b></div>'
     + '<div><span>Position</span><b>'+pl.p+'</b></div>';
   for (var k=0;k<att.length;k++){ h += '<div><span>'+att[k][0]+'</span><b>'+att[k][1]+'</b></div>'; }
+  h += '<div style="padding-top:9px"><button class="btn" style="margin:0;padding:10px" onclick="armSwap('+i+')">SWAP POSITION</button></div>';
   document.getElementById("pcInfo").innerHTML = h;
   go("player");
 }
@@ -784,6 +867,7 @@ function endMatch(){
     date: ("0"+d.getDate()).slice(-2)+"/"+("0"+(d.getMonth()+1)).slice(-2)+" "+("0"+d.getHours()).slice(-2)+":"+("0"+d.getMinutes()).slice(-2)});
   document.getElementById("resTitle").textContent = res === "W" ? "YOU WIN" : res === "D" ? "DRAW" : "DEFEAT";
   document.getElementById("resScore").textContent = gf + " - " + ga;
+  if (window.awardMatch) awardMatch(res, gf, ga);
   document.getElementById("resMeta").textContent = "Shots " + M.shots[0] + " · " + M.shots[1] + " · " +
     (res === "W" ? "+3 points" : res === "D" ? "+1 point" : "no points");
   go("result");
@@ -1101,10 +1185,254 @@ if (q === "match"){
     M.last = performance.now(); draw();
   }
 } else if (q === "squad"){ go("squad"); }
+else if (q === "league" || q === "standings" || q === "transfers"){ go(q); }
 else if (q === "board"){ go("board"); }
 else if (q === "player"){ openPlayer(parseInt((location.search.match(/i=(\d+)/)||[])[1]||"9",10)); }
 window.addEventListener("resize", function(){ if (current === "match"){ resize(); if (M) draw(); } });
 </script>
 
+<script>
+/* ======================= league + club data ======================= */
+var CLUBS = [
+  {n:"Al Ahly", s:"AHL", r:84, c1:"#c8102e", c2:"#ffffff"},
+  {n:"Zamalek", s:"ZAM", r:83, c1:"#ffffff", c2:"#c8102e"},
+  {n:"Pyramids FC", s:"PYR", r:82, c1:"#1b4f9c", c2:"#f7cf5c"},
+  {n:"Al Masry", s:"MAS", r:78, c1:"#0f7a4a", c2:"#ffffff"},
+  {n:"Ceramica Cleopatra", s:"CER", r:77, c1:"#e2a52b", c2:"#12233f"},
+  {n:"Al Ittihad Alexandria", s:"ITT", r:76, c1:"#0a7c3f", c2:"#ffffff"},
+  {n:"National Bank of Egypt", s:"NBE", r:75, c1:"#8a1538", c2:"#f2c14e"},
+  {n:"Modern Sport", s:"MOD", r:75, c1:"#2b6cb0", c2:"#ffffff"},
+  {n:"Zed FC", s:"ZED", r:74, c1:"#111827", c2:"#f7cf5c"},
+  {n:"Smouha", s:"SMO", r:74, c1:"#1f8a8a", c2:"#ffffff"},
+  {n:"Suez Petrojet", s:"PET", r:73, c1:"#c2410c", c2:"#ffffff"},
+  {n:"Talaea El Gaish", s:"TAL", r:73, c1:"#1d4ed8", c2:"#f7cf5c"},
+  {n:"Al Mokawloon Al Arab", s:"MOK", r:72, c1:"#f59e0b", c2:"#111827"},
+  {n:"Enppi", s:"ENP", r:72, c1:"#0e7490", c2:"#ffffff"},
+  {n:"El Gouna", s:"GOU", r:71, c1:"#0d9488", c2:"#fef3c7"},
+  {n:"Ghazl El Mahalla", s:"GHA", r:71, c1:"#15803d", c2:"#ffffff"},
+  {n:"Wadi Degla", s:"WAD", r:70, c1:"#7c2d12", c2:"#fde68a"},
+  {n:"Abo Qair Semads", s:"ABQ", r:69, c1:"#1e40af", c2:"#ffffff"},
+  {n:"El Qanah", s:"QAN", r:69, c1:"#b91c1c", c2:"#fef08a"},
+  {n:"Asyut Petroleum", s:"ASY", r:68, c1:"#065f46", c2:"#fef3c7"}
+];
+
+var FREE_AGENTS = [
+  {n:"Omar Wagih", p:"ST", r:76, price:9200},
+  {n:"Karim Sobhy", p:"CAM", r:75, price:8600},
+  {n:"Ali Mounir", p:"CB", r:74, price:7400},
+  {n:"Hazem Fouad", p:"GK", r:74, price:7200},
+  {n:"Ziad Amin", p:"LW", r:73, price:6800},
+  {n:"Mostafa Riad", p:"CDM", r:73, price:6500},
+  {n:"Youssef Adel", p:"RB", r:72, price:5600},
+  {n:"Tarek Sami", p:"CM", r:72, price:5400},
+  {n:"Bassem Nour", p:"RW", r:71, price:4800},
+  {n:"Amr Halim", p:"LB", r:71, price:4600},
+  {n:"Sherif Gad", p:"CB", r:70, price:3900},
+  {n:"Nader Kamel", p:"ST", r:70, price:3800},
+  {n:"Hossam Rady", p:"CM", r:69, price:3200},
+  {n:"Wael Samir", p:"GK", r:69, price:3100}
+];
+
+var SAVEKEY = "goldenkick.save.v2";
+var GAME = { coins: 42000, gems: 120, formation: 0, round: 0, table: null, bought: [], squad: null };
+var FORMATIONS = [
+  {n:"4-3-3", pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[27,52],[50,57],[73,52],[20,25],[50,17],[80,25]]},
+  {n:"4-4-2", pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[18,50],[40,54],[60,54],[82,50],[38,20],[62,20]]},
+  {n:"3-5-2", pos:[[50,89],[26,74],[50,78],[74,74],[12,50],[34,54],[50,56],[66,54],[88,50],[38,20],[62,20]]}
+];
+
+function loadGame(){
+  try {
+    var raw = localStorage.getItem(SAVEKEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    for (var k in d) GAME[k] = d[k];
+    if (GAME.squad && GAME.squad.length === SQUAD.length){
+      for (var i=0;i<GAME.squad.length;i++){ SQUAD[i] = GAME.squad[i]; }
+    }
+  } catch(e){}
+}
+function saveGame(){
+  GAME.squad = SQUAD.slice();
+  try { localStorage.setItem(SAVEKEY, JSON.stringify(GAME)); } catch(e){}
+}
+function money(v){ return v.toLocaleString("en-US"); }
+function refreshWallet(){
+  var c = document.getElementById("coinsPill"); if (c) c.textContent = money(GAME.coins);
+  var t = document.getElementById("tcoins"); if (t) t.textContent = money(GAME.coins);
+}
+function soon(mode){ flash((mode ? mode.toUpperCase() + " — " : "") + "coming in the next update"); }
+
+function clubCrest(c1, c2, size){
+  var s = size || 26;
+  return '<svg class="cbid" width="'+s+'" height="'+Math.round(s*1.15)+'" viewBox="0 0 40 46">'
+    + '<path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="'+c1+'"/>'
+    + '<path d="M20 6 33 10.5v14.6c0 7.6-5.6 13-13 15.5-7.4-2.5-13-7.9-13-15.5V10.5z" fill="'+c2+'" opacity=".22"/>'
+    + '<path d="M20 14l4 3-1.5 4.6h-5L16 17z" fill="'+c2+'"/>'
+    + '</svg>';
+}
+
+function renderLeague(){
+  var h = "";
+  for (var i=0;i<CLUBS.length;i++){
+    var c = CLUBS[i];
+    h += '<div class="crow">' + clubCrest(c.c1, c.c2, 24)
+      + '<div><b>'+c.n+'</b><span>OVR '+c.r+' · squad not verified</span></div>'
+      + '<div class="pill2 no">SQUAD TBD</div></div>';
+  }
+  h += '<div style="padding:14px 6px 0;font-size:9.5px;color:#6b7fa2;line-height:1.7">'
+    + 'The 2026/27 club list is checked against open sources. Real player squads for the 20 clubs are not verified yet, '
+    + 'so no player names are shown for them instead of invented ones.</div>';
+  document.getElementById("leaguelist").innerHTML = h;
+}
+
+function blankTable(){
+  var t = [];
+  for (var i=0;i<CLUBS.length;i++){ t.push({i:i, p:0, w:0, d:0, l:0, gf:0, ga:0, pts:0}); }
+  return t;
+}
+function renderStandings(){
+  if (!GAME.table || GAME.table.length !== CLUBS.length) GAME.table = blankTable();
+  var rows = GAME.table.slice().sort(function(a,b){
+    return (b.pts-a.pts) || ((b.gf-b.ga)-(a.gf-a.ga)) || (b.gf-a.gf);
+  });
+  var h = '<table><tr><th>#</th><th class="l">CLUB</th><th>P</th><th>W</th><th>D</th><th>L</th>'
+    + '<th>GF</th><th>GA</th><th>GD</th><th>PTS</th></tr>';
+  for (var k=0;k<rows.length;k++){
+    var r = rows[k], c = CLUBS[r.i], gd = r.gf - r.ga;
+    var me = r.i === 19 ? ' class="me"' : '';
+    h += '<tr'+me+'><td class="rk2">'+(k+1)+'</td><td class="l">'+c.n+'</td><td>'+r.p+'</td><td>'+r.w+'</td>'
+      + '<td>'+r.d+'</td><td>'+r.l+'</td><td>'+r.gf+'</td><td>'+r.ga+'</td><td>'+(gd>0?"+":"")+gd+'</td>'
+      + '<td><b>'+r.pts+'</b></td></tr>';
+  }
+  h += '</table>';
+  document.getElementById("standbody").innerHTML = h;
+  document.getElementById("roundlabel").textContent = "MATCHWEEK " + GAME.round;
+}
+function playRound(){
+  if (!GAME.table || GAME.table.length !== CLUBS.length) GAME.table = blankTable();
+  var order = [];
+  for (var i=0;i<CLUBS.length;i++) order.push(i);
+  for (var s=order.length-1;s>0;s--){ var j=Math.floor(Math.random()*(s+1)); var tmp=order[s]; order[s]=order[j]; order[j]=tmp; }
+  for (var m=0;m<order.length;m+=2){
+    var A = order[m], B = order[m+1];
+    var ra = CLUBS[A].r + (Math.random()*10-5), rb = CLUBS[B].r + (Math.random()*10-5);
+    var ga = 0, gb = 0;
+    for (var c=0;c<5;c++){
+      if (Math.random() < 0.42 + (ra-rb)*0.012) ga++;
+      if (Math.random() < 0.42 + (rb-ra)*0.012) gb++;
+    }
+    var ta = GAME.table[A], tb = GAME.table[B];
+    ta.p++; tb.p++; ta.gf+=ga; ta.ga+=gb; tb.gf+=gb; tb.ga+=ga;
+    if (ga>gb){ ta.w++; ta.pts+=3; tb.l++; }
+    else if (gb>ga){ tb.w++; tb.pts+=3; ta.l++; }
+    else { ta.d++; tb.d++; ta.pts++; tb.pts++; }
+  }
+  GAME.round++;
+  saveGame(); renderStandings();
+}
+
+var tFilter = "ALL";
+function posGroup(p){
+  if (p === "GK") return "GK";
+  if (p === "RB"||p==="CB"||p==="LB") return "DEF";
+  if (p === "CDM"||p==="CM"||p==="CAM") return "MID";
+  return "FWD";
+}
+function renderChips(){
+  var pos = ["ALL","GK","DEF","MID","FWD"];
+  var h = "";
+  for (var i=0;i<pos.length;i++){
+    h += '<button class="chip'+(tFilter===pos[i]?" on":"")+'" onclick="setFilter(\''+pos[i]+'\')">'+pos[i]+'</button>';
+  }
+  document.getElementById("tchips").innerHTML = h;
+}
+function setFilter(f){ tFilter = f; renderTransfers(); }
+function renderTransfers(){
+  refreshWallet();
+  renderChips();
+  var el = document.getElementById("tsearch");
+  var q = (el && el.value ? el.value : "").toLowerCase();
+  var h = "";
+  for (var i=0;i<FREE_AGENTS.length;i++){
+    var a = FREE_AGENTS[i];
+    if (tFilter !== "ALL" && posGroup(a.p) !== tFilter) continue;
+    if (q && a.n.toLowerCase().indexOf(q) < 0) continue;
+    var owned = GAME.bought.indexOf(a.n) >= 0;
+    h += '<div class="trow"><div class="rt">'+a.r+'</div>'
+      + '<div><b>'+a.n+'</b><span>'+a.p+' · '+money(a.price)+' coins</span></div>'
+      + '<button class="buy" onclick="openNegotiation('+i+')" '+(owned?"disabled":"")+'>'+(owned?"SIGNED":"OFFER")+'</button></div>';
+  }
+  if (!h) h = '<div class="empty2">No players match that search.</div>';
+  document.getElementById("tlist").innerHTML = h;
+}
+var negIdx = -1;
+function openNegotiation(i){
+  negIdx = i;
+  var a = FREE_AGENTS[i];
+  var offer = Math.round(a.price*0.85);
+  document.getElementById("mTitle").textContent = "SIGN " + a.n.toUpperCase();
+  document.getElementById("mText").innerHTML = "Position " + a.p + " · rating " + a.r
+    + "<br>Asking price <b>" + money(a.price) + "</b> coins<br>Your offer: <b>" + money(offer) + "</b> coins (85%)"
+    + "<br>You have " + money(GAME.coins) + " coins.";
+  document.getElementById("mOk").textContent = "OFFER " + money(offer);
+  document.getElementById("mOk").onclick = function(){ submitOffer(i, offer); };
+  document.getElementById("modal").classList.add("on");
+}
+function closeModal(){ document.getElementById("modal").classList.remove("on"); }
+function submitOffer(i, offer){
+  var a = FREE_AGENTS[i];
+  closeModal();
+  if (GAME.coins < offer){ flash("Not enough coins"); return; }
+  if (offer < a.price*0.8){ flash(a.n + " rejected the offer"); return; }
+  var group = posGroup(a.p), weakest = -1, wr = 99;
+  for (var k=0;k<SQUAD.length;k++){
+    if (posGroup(SQUAD[k].p) !== group) continue;
+    if (SQUAD[k].r < wr){ wr = SQUAD[k].r; weakest = k; }
+  }
+  if (weakest < 0){ flash("No free slot in that line"); return; }
+  GAME.coins -= offer;
+  GAME.bought.push(a.n);
+  SQUAD[weakest] = {n:a.n, p:a.p, r:a.r, no:SQUAD[weakest].no, skin:"#c98b5e", hair:"#1b1310"};
+  saveGame(); refreshWallet(); renderTransfers(); renderSquad();
+  flash(a.n + " signed for " + money(offer));
+}
+
+function cycleFormation(){
+  GAME.formation = (GAME.formation + 1) % FORMATIONS.length;
+  applyFormation();
+  saveGame();
+  flash("Formation " + FORMATIONS[GAME.formation].n);
+}
+function applyFormation(){
+  var f = FORMATIONS[GAME.formation];
+  for (var i=0;i<SLOTS.length && i<f.pos.length;i++){
+    SLOTS[i][1] = f.pos[i][0]; SLOTS[i][2] = f.pos[i][1];
+  }
+  renderSquad();
+}
+var swapFrom = null;
+function armSwap(i){ swapFrom = i; go('squad'); flash('Tap another card to swap'); }
+function tapCard(idx){
+  if (swapFrom !== null){ pickSlot(idx); return; }
+  openPlayer(idx);
+}
+function pickSlot(idx){
+  if (swapFrom === null){ swapFrom = idx; flash("Tap another card to swap"); return; }
+  if (swapFrom === idx){ swapFrom = null; openPlayer(idx); return; }
+  var t = SQUAD[swapFrom]; SQUAD[swapFrom] = SQUAD[idx]; SQUAD[idx] = t;
+  swapFrom = null; saveGame(); renderSquad(); flash("Players swapped");
+}
+function awardMatch(res, gf, ga){
+  var win = res === "W" ? 1500 : res === "D" ? 600 : 200;
+  GAME.coins += win + gf*100;
+  saveGame(); refreshWallet();
+}
+
+loadGame();
+applyFormation();
+refreshWallet();
+renderLeague(); renderStandings(); renderTransfers();
+</script>
 </body>
 </html>
