@@ -308,6 +308,27 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .lrow .pts{margin-left:auto;font-size:15px;font-weight:900;color:#f7cf5c}
 .lrow.win{border-color:rgba(247,207,92,.35)}
 .empty2{padding:30px 10px;text-align:center;color:#6b7fa2;font-size:12px;line-height:1.7}
+
+/* ---------- challenges ---------- */
+.chrow{padding:12px;border-radius:14px;margin-bottom:9px;background:linear-gradient(160deg,#132b50,#0a1930);border:1px solid rgba(255,255,255,.08)}
+.chrow.done{border-color:rgba(247,207,92,.45)}
+.chrow .ct{display:flex;align-items:center;gap:8px}
+.chrow .ct b{font-size:12.5px;font-weight:900;letter-spacing:.4px}
+.chrow .dif{margin-left:auto;font-size:9px;font-weight:900;color:#f7cf5c;letter-spacing:2px}
+.chrow p{margin:5px 0 8px;font-size:10.5px;color:#8ea4cc;line-height:1.55}
+.chrow .bar2{height:7px;border-radius:5px;background:rgba(255,255,255,.09);overflow:hidden}
+.chrow .bar2 i{display:block;height:100%;background:linear-gradient(90deg,#ffe694,#d9a12e);border-radius:5px}
+.chrow .foot{display:flex;align-items:center;gap:8px;margin-top:8px}
+.chrow .foot .rw{font-size:10px;font-weight:900;color:#f7cf5c}
+.chrow .foot .pg{font-size:9.5px;color:#8ea4cc;font-weight:800}
+.chrow .foot .play{margin-left:auto;padding:7px 14px;border-radius:9px;border:0;background:linear-gradient(180deg,#ffe694,#d9a12e);color:#08203c;font-weight:900;font-size:10.5px;letter-spacing:.6px}
+.chrow .foot .play.re{background:rgba(255,255,255,.08);color:#cfdcf3;border:1px solid rgba(255,255,255,.16)}
+#chalHud{position:absolute;left:10px;right:10px;top:8px;display:none;background:rgba(6,18,36,.88);border:1px solid rgba(247,207,92,.4);border-radius:10px;padding:7px 9px;z-index:6}
+#chalHud.on{display:block}
+#chalHud .cl{display:flex;align-items:center;gap:7px;font-size:9.5px;font-weight:900;color:#f7cf5c;letter-spacing:.6px}
+#chalHud .cl span{margin-left:auto;color:#cfdcf3}
+#chalHud .bar3{height:5px;border-radius:4px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:5px}
+#chalHud .bar3 i{display:block;height:100%;width:0;background:linear-gradient(90deg,#ffe694,#d9a12e)}
 </style>
 </head>
 <body>
@@ -345,7 +366,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button class="card live" onclick="go('league')"><span class="tag2 now">LIVE</span><h3>EGYPTIAN LEAGUE</h3><small>20 clubs</small></button>
       <button class="card live" onclick="go('standings')"><span class="tag2 now">LIVE</span><h3>STANDINGS</h3><small>Table</small></button>
       <button class="card locked" onclick="soon('Career')"><span class="tag2 soon">SOON</span><h3>CAREER</h3><small>Manager mode</small></button>
-      <button class="card locked" onclick="soon('Challenges')"><span class="tag2 soon">SOON</span><h3>CHALLENGES</h3><small>Scenarios</small></button>
+      <button class="card live" onclick="go('challenges')"><span class="tag2 now">LIVE</span><h3>CHALLENGES</h3><small>Skill targets</small></button>
       <button class="card locked" onclick="soon('Store')"><span class="tag2 soon">SOON</span><h3>STORE</h3><small>Packs · kits</small></button>
       <button class="card live" onclick="go('settings')"><span class="tag2 now">LIVE</span><h3>SETTINGS</h3><small>Camera · controls</small></button>
     </div>
@@ -519,6 +540,15 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
   <div class="tlist" id="tlist"></div>
 </section>
 
+<section class="screen" id="screen-challenges">
+  <div class="hdr">
+    <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
+    <div style="flex:1"><div class="name">CHALLENGES</div><div class="sub" id="chalSub">SKILL TARGETS</div></div>
+    <div class="pill"><i class="dot"></i><span id="chCoins">0</span></div>
+  </div>
+  <div class="llist" id="challist"></div>
+</section>
+
 <div class="modal" id="modal"><div class="box">
   <h3 id="mTitle">Negotiation</h3>
   <p id="mText"></p>
@@ -555,6 +585,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
     <canvas id="pitch"></canvas>
     <button class="camBtn" id="camBtn" onclick="cycleCam()">BROADCAST</button>
     <div class="hint" id="hint">GOAL!</div>
+    <div id="chalHud"><div class="cl"><b id="chHudName">CHALLENGE</b><span id="chHudProg">0/3</span></div><div class="bar3"><i id="chHudBar"></i></div></div>
   </div>
   <div class="controls" id="ctrlArea">
     <div class="editbar" id="editbar">
@@ -633,7 +664,7 @@ function bustSVG(pl, kit, kit2){
 
 var current = "home";
 function go(name){
-  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",settings:"screen-settings",club:"screen-club",league:"screen-league",standings:"screen-standings",transfers:"screen-transfers",match:"screen-match",result:"screen-result"};
+  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",settings:"screen-settings",club:"screen-club",league:"screen-league",standings:"screen-standings",transfers:"screen-transfers",challenges:"screen-challenges",match:"screen-match",result:"screen-result"};
   for (var k in ids){ document.getElementById(ids[k]).classList.remove("on"); }
   document.getElementById(ids[name]).classList.add("on");
   current = name;
@@ -643,6 +674,7 @@ function go(name){
   if (name === "standings" && window.renderStandings) renderStandings();
   if (name === "transfers" && window.renderTransfers) renderTransfers();
   if (name === "club" && window.renderClub) renderClub();
+  if (name === "challenges" && window.renderChallenges) renderChallenges();
   if (name !== "match" && M) { M.running = false; }
 }
 function soon(){ flash("Coming in the next update"); }
@@ -910,6 +942,7 @@ function releaseShot(){
   if (!o || o.team !== 0) return;
   var power = Math.max(0.25, a.power), tx = a.x, ty = a.y;
   M.shots[0]++;
+  M.ball.fromLong = (o.y > 26);
   var gk = null;
   for (var i=0;i<M.players.length;i++){ if (M.players[i].gk && M.players[i].team === 1){ gk = M.players[i]; break; } }
   var corner = Math.min(1, Math.abs(tx - 50) / (GOALW/2));
@@ -970,6 +1003,7 @@ function startMatch(){
   document.getElementById("hint").classList.remove("on");
   var fe = document.querySelector(".formation");
   if (fe) fe.textContent = FORMATIONS[GAME.formation].n + " ATTACK";
+  chalHud();
   showVS();
   resize();
   M.last = performance.now();
@@ -1145,6 +1179,7 @@ function update(dt){
     if (b.y > PH-1.6 && Math.abs(b.x-50) > GOALW/2){ b.y = PH-1.6; b.vy = -Math.abs(b.vy)*0.55; }
     if (M.ball.saved && b.y < 4.2 && b.y > 0.6 && Math.abs(b.x-50) < GOALW/2 + 3){
       M.ball.saved = false;
+      if (typeof CHAL !== "undefined" && CHAL) chalMiss();
       b.vy = Math.abs(b.vy)*0.5 + 14; b.vx = (b.x - 50)*1.5;
       var hh = document.getElementById("hint");
       if (hh){ hh.textContent = "SAVED!"; hh.style.color = "#cfe0ff"; hh.classList.add("on");
@@ -1184,6 +1219,8 @@ function update(dt){
 
 function scoreGoal(team){
   M.score[team]++;
+  if (team === 0 && typeof CHAL !== "undefined" && CHAL){ CHAL.fromLong = !!M.ball.fromLong; chalGoal(); }
+  if (team === 1 && typeof CHAL !== "undefined" && CHAL){ chalMiss(); }
   document.getElementById("scHome").textContent = M.score[0];
   document.getElementById("scAway").textContent = M.score[1];
   var h = document.getElementById("hint");
@@ -1219,8 +1256,10 @@ function endMatch(){
   document.getElementById("resTitle").textContent = res === "W" ? "YOU WIN" : res === "D" ? "DRAW" : "DEFEAT";
   document.getElementById("resScore").textContent = gf + " - " + ga;
   if (window.awardMatch) awardMatch(res, gf, ga);
+  var chalMsg = "";
+  if (typeof CHAL !== "undefined" && CHAL && window.chalEnd){ chalMsg = chalEnd(gf, ga); }
   document.getElementById("resMeta").textContent = "Shots " + M.shots[0] + " · " + M.shots[1] + " · " +
-    (res === "W" ? "+3 points" : res === "D" ? "+1 point" : "no points");
+    (res === "W" ? "+3 points" : res === "D" ? "+1 point" : "no points") + (chalMsg ? " · " + chalMsg : "");
   go("result");
 }
 
@@ -1589,6 +1628,96 @@ function setCam(m){ CAM.mode = +m; applyCam(); }
 function setZoom(v){ CAM.zoom = Math.max(0.7, Math.min(1.8, v/10)); applyCam(); }
 try { var cv = JSON.parse(localStorage.getItem("goldenkick.cam")||"null"); if (cv){ CAM.mode = cv.mode||0; CAM.zoom = cv.zoom||1; } } catch(e){}
 
+/* ======================= challenges ======================= */
+var CHALLENGES = [
+  {id:"hat3",  n:"3 IN A ROW",      d:"Score 3 goals before the whistle. 2 minutes.", tgt:3, time:120, mode:"goals",    rew:1200, dif:1},
+  {id:"long",  n:"LONG RANGE",      d:"Score from outside the box. 90 seconds.",       tgt:1, time:90,  mode:"long",     rew:2000, dif:2},
+  {id:"keep3", n:"BEAT THE KEEPER", d:"Score 3 goals in one match without a save.",     tgt:3, time:150, mode:"streak",   rew:2600, dif:3},
+  {id:"clean", n:"CLEAN SHEET",     d:"Win the match 2-0 or better.",                   tgt:1, time:180, mode:"clean",    rew:2200, dif:2},
+  {id:"come",  n:"COMEBACK",        d:"You start 0-2 down. Win the match.",             tgt:1, time:180, mode:"comeback", rew:3500, dif:4},
+  {id:"perf",  n:"PERFECT NIGHT",   d:"Score 4 and win the match.",                     tgt:4, time:180, mode:"win4",     rew:4200, dif:4}
+];
+var CHAL = null;
+function chalData(){ if (!GAME.chal) GAME.chal = {}; return GAME.chal; }
+function chalGet(id){ var d = chalData(); if (!d[id]) d[id] = {p:0, done:false}; return d[id]; }
+function chalById(id){ for (var i=0;i<CHALLENGES.length;i++) if (CHALLENGES[i].id === id) return CHALLENGES[i]; return null; }
+function renderChallenges(){
+  var h = "", cleared = 0;
+  for (var i=0;i<CHALLENGES.length;i++){
+    var c = CHALLENGES[i], s = chalGet(c.id);
+    if (s.done) cleared++;
+    var pct = Math.min(100, Math.round((s.p / c.tgt) * 100));
+    var stars = ""; for (var k=0;k<5;k++) stars += (k < c.dif ? "\u2605" : "\u2606");
+    h += '<div class="chrow' + (s.done ? " done" : "") + '">'
+      + '<div class="ct"><b>' + c.n + '</b><span class="dif">' + stars + '</span></div>'
+      + '<p>' + c.d + '</p>'
+      + '<div class="bar2"><i style="width:' + pct + '%"></i></div>'
+      + '<div class="foot"><span class="rw">' + money(c.rew) + ' COINS</span>'
+      + '<span class="pg">' + Math.min(s.p, c.tgt) + ' / ' + c.tgt + (s.done ? ' \u00b7 CLEARED' : '') + '</span>'
+      + '<button class="play' + (s.done ? ' re' : '') + '" onclick="startChallenge(\'' + c.id + '\')">' + (s.done ? 'REPLAY' : 'PLAY') + '</button></div></div>';
+  }
+  document.getElementById("challist").innerHTML = h;
+  var sub = document.getElementById("chalSub"); if (sub) sub.textContent = cleared + " / " + CHALLENGES.length + " CLEARED";
+  var cc = document.getElementById("chCoins"); if (cc) cc.textContent = money(GAME.coins);
+}
+function chalHud(){
+  var box = document.getElementById("chalHud"); if (!box) return;
+  if (!CHAL || !CHAL.c){ box.classList.remove("on"); return; }
+  box.classList.add("on");
+  document.getElementById("chHudName").textContent = CHAL.c.n;
+  document.getElementById("chHudProg").textContent = Math.min(CHAL.p, CHAL.c.tgt) + "/" + CHAL.c.tgt;
+  document.getElementById("chHudBar").style.width = Math.min(100, Math.round(CHAL.p / CHAL.c.tgt * 100)) + "%";
+}
+function startChallenge(id){
+  var c = chalById(id); if (!c) return;
+  CHAL = {c:c, p:0, streak:0, fromLong:false, cleared:false};
+  startMatch();
+  M.t = c.time;
+  document.getElementById("clock").textContent = Math.floor(c.time/60) + ":" + ("0"+(c.time%60)).slice(-2);
+  if (c.mode === "comeback"){ M.score[1] = 2; document.getElementById("scAway").textContent = "2"; }
+  chalHud();
+}
+function chalGoal(){
+  if (!CHAL || CHAL.cleared) return;
+  var c = CHAL.c;
+  CHAL.streak++;
+  if (c.mode === "long" && !CHAL.fromLong){ flash("TOO CLOSE \u2014 SHOOT FROM OUTSIDE THE BOX"); return; }
+  if (c.mode === "goals" || c.mode === "long" || c.mode === "streak"){
+    CHAL.p = Math.min(c.tgt, CHAL.p + 1);
+    if (CHAL.p >= c.tgt) chalClear();
+    chalHud();
+  }
+}
+function chalMiss(){
+  if (!CHAL || CHAL.cleared) return;
+  if (CHAL.c.mode === "streak"){ CHAL.p = 0; chalHud(); flash("SAVED \u2014 STREAK LOST"); }
+}
+function chalClear(){
+  if (!CHAL || CHAL.cleared) return;
+  CHAL.cleared = true;
+  var s = chalGet(CHAL.c.id);
+  var first = !s.done;
+  s.done = true; s.p = CHAL.c.tgt;
+  if (first){ GAME.coins += CHAL.c.rew; }
+  saveGame(); refreshWallet();
+  flash("CHALLENGE CLEARED" + (first ? " +" + money(CHAL.c.rew) : ""));
+  chalHud();
+}
+function chalEnd(gf, ga){
+  if (!CHAL || !CHAL.c) return "";
+  var c = CHAL.c, msg = "";
+  if (c.mode === "clean" && gf >= 2 && ga === 0){ CHAL.p = 1; chalClear(); msg = "clean sheet cleared"; }
+  else if (c.mode === "comeback" && gf > ga){ CHAL.p = 1; chalClear(); msg = "comeback cleared"; }
+  else if (c.mode === "win4" && gf >= 4 && gf > ga){ CHAL.p = 4; chalClear(); msg = "perfect night cleared"; }
+  var s = chalGet(c.id);
+  s.p = Math.max(s.p || 0, Math.min(c.tgt, CHAL.p));
+  saveGame();
+  msg = msg || ("challenge " + Math.min(CHAL.p, c.tgt) + "/" + c.tgt);
+  CHAL = null;
+  chalHud();
+  return msg;
+}
+
 /* ======================= boot ======================= */
 renderSquad(); renderBoard(); bindControls(); applyCam();
 document.getElementById("featPortrait").innerHTML = bustSVG(SQUAD[9], "#f7cf5c", "#0b1c38");
@@ -1617,6 +1746,7 @@ if (q === "match"){
     M.last = performance.now(); draw();
   }
 } else if (q === "squad"){ go("squad"); }
+else if (q === "challenges"){ setTimeout(function(){ go("challenges"); }, 300); }
 else if (q === "league" || q === "standings" || q === "transfers" || q === "settings"){ go(q); }
 else if (q === "board"){ go("board"); }
 else if (q === "player"){ openPlayer(parseInt((location.search.match(/i=(\d+)/)||[])[1]||"9",10)); }
@@ -1996,6 +2126,14 @@ window.addEventListener("orientationchange", function(){ setTimeout(applyCtrl, 2
 bindCtrlDrag();
 applyCtrl();
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'edit'){ openEditor(); }
+var _ch = (location.search.match(/chal=(\w+)/)||[])[1];
+if (_ch){
+  setTimeout(function(){ startChallenge(_ch); }, 600);
+  if (/g=1/.test(location.search)){
+    setTimeout(function(){ if (M){ hideVS(); M.ball.owner = null; M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46; M.ball.fromLong = /ln=1/.test(location.search);
+      for (var gi=0; gi<12 && M.running; gi++) update(1/60); draw(); } }, 1400);
+  }
+}
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'club'){ var ci=parseInt((location.search.match(/i=(\d+)/)||[])[1]||'0',10); setTimeout(function(){ openClub(ci); }, 400); }
 </script>
 <script>
