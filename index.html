@@ -156,8 +156,22 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 .hint{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:22px;font-weight:900;letter-spacing:4px;
   color:#fff;opacity:0;transition:opacity .18s;pointer-events:none;text-shadow:0 3px 16px #000}
 .hint.on{opacity:1}
-.controls{flex:0 0 auto;padding:6px 10px calc(8px + env(safe-area-inset-bottom));
-  display:flex;align-items:center;justify-content:space-between;gap:8px}
+.controls{flex:0 0 auto;position:relative;height:196px;touch-action:none}
+.controls .jpad,.controls .rbtn{position:absolute;left:0;bottom:0}
+.editbar{display:none;position:absolute;left:8px;right:8px;bottom:calc(100% + 6px);z-index:20;
+  background:rgba(8,18,34,.94);border:1px solid rgba(247,207,92,.45);border-radius:10px;padding:7px 9px}
+.screen.editing .editbar{display:block}
+.screen.editing .canvaswrap{filter:brightness(.55)}
+.screen.editing .jpad,.screen.editing .rbtn{outline:1px dashed rgba(255,230,148,.9);outline-offset:2px;cursor:grab}
+.ebrow{display:flex;align-items:center;gap:8px;font-size:8.5px;font-weight:900;letter-spacing:.8px;color:#9db0d4;margin:3px 0}
+.ebrow input[type=range]{flex:1;accent-color:#f7cf5c;height:16px}
+.ebrow b{color:#ffe694;font-size:9px;width:34px;text-align:right}
+.ebBtn{font-size:8.5px;font-weight:900;letter-spacing:.8px;padding:6px 10px;border-radius:6px;border:1px solid rgba(255,255,255,.16);
+  background:rgba(255,255,255,.08);color:#cdd9ee}
+.ebBtn.ok{background:linear-gradient(180deg,#ffe694,#e3ac33);color:#0b1730;border-color:transparent}
+.srow{display:flex;align-items:center;gap:10px;font-size:9px;font-weight:900;letter-spacing:1px;color:#9db0d4;margin-top:10px}
+.srow input[type=range]{flex:1;accent-color:#f7cf5c}
+.srow b{color:#ffe694;font-size:10px;width:40px;text-align:right}
 .jpad{position:relative;width:104px;height:104px;border-radius:50%;touch-action:none;
   background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.10),rgba(255,255,255,.03) 70%);
   border:1px solid rgba(255,255,255,.16)}
@@ -297,7 +311,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
       <button class="card locked" onclick="soon('Career')"><span class="tag2 soon">SOON</span><h3>CAREER</h3><small>Manager mode</small></button>
       <button class="card locked" onclick="soon('Challenges')"><span class="tag2 soon">SOON</span><h3>CHALLENGES</h3><small>Scenarios</small></button>
       <button class="card locked" onclick="soon('Store')"><span class="tag2 soon">SOON</span><h3>STORE</h3><small>Packs · kits</small></button>
-      <button class="card locked" onclick="soon('Settings')"><span class="tag2 soon">SOON</span><h3>SETTINGS</h3><small>Controls · audio</small></button>
+      <button class="card live" onclick="go('settings')"><span class="tag2 now">LIVE</span><h3>SETTINGS</h3><small>Camera · controls</small></button>
     </div>
 
     <div class="sect"><h2>TOP RATED</h2><span style="font-size:9.5px;color:#f7cf5c;font-weight:800;letter-spacing:1px">HOSSAM FC</span></div>
@@ -401,6 +415,33 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 </section>
 
 
+
+<section class="screen" id="screen-settings">
+  <div class="hdr">
+    <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
+    <div style="flex:1"><div class="name">SETTINGS</div><div class="sub">CAMERA · CONTROLS</div></div>
+  </div>
+  <div class="homebody">
+    <div class="sect"><h2>CAMERA</h2></div>
+    <div class="chips" style="padding-left:0">
+      <button class="chip" id="camChip0" onclick="setCam(0)">BROADCAST</button>
+      <button class="chip" id="camChip1" onclick="setCam(1)">CLOSE</button>
+      <button class="chip" id="camChip2" onclick="setCam(2)">TOP-DOWN</button>
+    </div>
+    <div class="srow"><span>ZOOM</span><input type="range" id="camZoom" min="7" max="18" value="10" oninput="setZoom(this.value)"><b id="zoomVal">1.0×</b></div>
+
+    <div class="sect"><h2>CONTROLS</h2></div>
+    <div class="srow"><span>SIZE</span><input type="range" id="sizeSlider" min="60" max="140" value="100" oninput="setSize(this.value)"><b id="sizeVal">100%</b></div>
+    <div class="srow"><span>OPACITY</span><input type="range" id="opSlider" min="30" max="100" value="100" oninput="setOpacity(this.value)"><b id="opVal">100%</b></div>
+    <button class="btn" onclick="openEditor()">EDIT CONTROL POSITIONS</button>
+    <button class="btn ghost" onclick="resetCtrl()">RESET TO DEFAULT</button>
+    <div class="tips" style="margin-top:12px">
+      <div>Layouts are saved separately for portrait and landscape.</div>
+      <div>Buttons can never sit on top of each other - the editor pushes them apart.</div>
+    </div>
+  </div>
+</section>
+
 <section class="screen" id="screen-league">
   <div class="hdr">
     <button class="pill" onclick="go('home')" style="padding:6px 9px">&#8592;</button>
@@ -457,14 +498,17 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
     <button class="camBtn" id="camBtn" onclick="cycleCam()">BROADCAST</button>
     <div class="hint" id="hint">GOAL!</div>
   </div>
-  <div class="controls">
-    <div class="jpad" id="jpad"><div class="knob" id="knob"></div></div>
-    <div class="pad">
-      <button class="rbtn pass" id="btnPass">PASS</button>
-      <button class="rbtn shoot" id="btnShoot">SHOOT</button>
-      <button class="rbtn through" id="btnThrough">THROUGH</button>
-      <button class="rbtn sprint" id="btnSprint">SPRINT</button>
+  <div class="controls" id="ctrlArea">
+    <div class="editbar" id="editbar">
+      <div class="ebrow"><span>SIZE</span><input type="range" id="sizeSlider2" min="60" max="140" value="100" oninput="setSize(this.value)"><b id="sizeVal2">100%</b></div>
+      <div class="ebrow"><span>OPACITY</span><input type="range" id="opSlider2" min="30" max="100" value="100" oninput="setOpacity(this.value)"><b id="opVal2">100%</b></div>
+      <div class="ebrow"><button class="ebBtn" onclick="resetCtrl()">RESET</button><button class="ebBtn ok" onclick="toggleEdit()">DONE</button></div>
     </div>
+    <div class="jpad" id="jpad"><div class="knob" id="knob"></div></div>
+    <button class="rbtn pass" id="btnPass">PASS</button>
+    <button class="rbtn shoot" id="btnShoot">SHOOT</button>
+    <button class="rbtn through" id="btnThrough">THROUGH</button>
+    <button class="rbtn sprint" id="btnSprint">SPRINT</button>
   </div>
 </section>
 
@@ -531,7 +575,7 @@ function bustSVG(pl, kit, kit2){
 
 var current = "home";
 function go(name){
-  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",league:"screen-league",standings:"screen-standings",transfers:"screen-transfers",match:"screen-match",result:"screen-result"};
+  var ids = {home:"screen-home",squad:"screen-squad",player:"screen-player",board:"screen-board",settings:"screen-settings",league:"screen-league",standings:"screen-standings",transfers:"screen-transfers",match:"screen-match",result:"screen-result"};
   for (var k in ids){ document.getElementById(ids[k]).classList.remove("on"); }
   document.getElementById(ids[name]).classList.add("on");
   current = name;
@@ -1197,8 +1241,12 @@ function bindControls(){
 function applyCam(){
   var b = document.getElementById("camBtn");
   if (b) b.textContent = CAMNAMES[CAM.mode] + (CAM.mode===1 ? " ×"+CAM.zoom.toFixed(1) : "");
-  var sel = document.getElementById("camSelect");
-  if (sel) sel.value = String(CAM.mode);
+  for (var ci=0; ci<3; ci++){
+    var ch = document.getElementById("camChip"+ci);
+    if (ch) ch.className = "chip" + (ci === CAM.mode ? " on" : "");
+  }
+  var zv = document.getElementById("zoomVal");
+  if (zv) zv.textContent = CAM.zoom.toFixed(1) + "\u00d7";
   var z = document.getElementById("camZoom");
   if (z) z.value = String(Math.round(CAM.zoom*10));
   try { localStorage.setItem("goldenkick.cam", JSON.stringify({mode:CAM.mode, zoom:CAM.zoom})); } catch(e){}
@@ -1223,7 +1271,7 @@ if (q === "match"){
     M.last = performance.now(); draw();
   }
 } else if (q === "squad"){ go("squad"); }
-else if (q === "league" || q === "standings" || q === "transfers"){ go(q); }
+else if (q === "league" || q === "standings" || q === "transfers" || q === "settings"){ go(q); }
 else if (q === "board"){ go("board"); }
 else if (q === "player"){ openPlayer(parseInt((location.search.match(/i=(\d+)/)||[])[1]||"9",10)); }
 window.addEventListener("resize", function(){ if (current === "match"){ resize(); if (M) draw(); } });
@@ -1471,6 +1519,134 @@ loadGame();
 applyFormation();
 refreshWallet();
 renderLeague(); renderStandings(); renderTransfers();
+</script>
+<script>
+/* ======================= controls customizer ======================= */
+var CTRLKEY = "goldenkick.ctrl.v1";
+var CTRLDEF = {
+  pad:     {x: 3,  y: 6},
+  pass:    {x: 50, y: 46},
+  shoot:   {x: 70, y: 46},
+  through: {x: 50, y: 6},
+  sprint:  {x: 70, y: 6}
+};
+var CTRL = { p:{}, l:{}, scale:1, op:1 };
+(function(){
+  for (var k in CTRLDEF){
+    CTRL.p[k] = {x:CTRLDEF[k].x, y:CTRLDEF[k].y};
+    CTRL.l[k] = {x:CTRLDEF[k].x, y:CTRLDEF[k].y};
+  }
+  try { var d = JSON.parse(localStorage.getItem(CTRLKEY)||"null"); if (d && d.p && d.l) CTRL = d; } catch(e){}
+})();
+function saveCtrl(){ try { localStorage.setItem(CTRLKEY, JSON.stringify(CTRL)); } catch(e){} }
+function orient(){ return (window.innerHeight >= window.innerWidth) ? "p" : "l"; }
+function ctrlEl(k){ return document.getElementById(k === "pad" ? "jpad" : "btn" + k.charAt(0).toUpperCase() + k.slice(1)); }
+function baseSize(k){ return k === "pad" ? 104 : 58; }
+function applyCtrl(){
+  var c = CTRL[orient()];
+  var keys = ["pad","pass","shoot","through","sprint"];
+  for (var i=0;i<keys.length;i++){
+    var k = keys[i], el = ctrlEl(k);
+    if (!el) continue;
+    var w = baseSize(k) * CTRL.scale;
+    el.style.left = c[k].x + "%";
+    el.style.bottom = c[k].y + "%";
+    el.style.width = w + "px";
+    el.style.height = w + "px";
+    el.style.opacity = CTRL.op;
+  }
+  var s1 = document.getElementById("sizeSlider"), s2 = document.getElementById("sizeSlider2");
+  var o1 = document.getElementById("opSlider"), o2 = document.getElementById("opSlider2");
+  var sv = Math.round(CTRL.scale*100), ov = Math.round(CTRL.op*100);
+  if (s1) s1.value = sv; if (s2) s2.value = sv;
+  if (o1) o1.value = ov; if (o2) o2.value = ov;
+  var v1 = document.getElementById("sizeVal"), v2 = document.getElementById("sizeVal2");
+  var p1 = document.getElementById("opVal"), p2 = document.getElementById("opVal2");
+  if (v1) v1.textContent = sv + "%"; if (v2) v2.textContent = sv + "%";
+  if (p1) p1.textContent = ov + "%"; if (p2) p2.textContent = ov + "%";
+}
+function setSize(v){ CTRL.scale = Math.max(0.6, Math.min(1.4, v/100)); applyCtrl(); saveCtrl(); }
+function setOpacity(v){ CTRL.op = Math.max(0.3, Math.min(1, v/100)); applyCtrl(); saveCtrl(); }
+function resetCtrl(){
+  for (var k in CTRLDEF){ CTRL.p[k] = {x:CTRLDEF[k].x, y:CTRLDEF[k].y}; CTRL.l[k] = {x:CTRLDEF[k].x, y:CTRLDEF[k].y}; }
+  CTRL.scale = 1; CTRL.op = 1; applyCtrl(); saveCtrl(); flash("Controls reset");
+}
+function rects(){
+  var out = [], keys = ["pad","pass","shoot","through","sprint"];
+  for (var i=0;i<keys.length;i++){
+    var el = ctrlEl(keys[i]); if (!el) continue;
+    out.push({k:keys[i], r:el.getBoundingClientRect()});
+  }
+  return out;
+}
+function overlap(a,b){ return !(a.right<=b.left || b.right<=a.left || a.bottom<=b.top || b.bottom<=a.top); }
+function resolveOverlap(movedKey){
+  var c = CTRL[orient()], tries = 0;
+  while (tries++ < 24){
+    var rs = rects(), mine = null, hit = false;
+    for (var i=0;i<rs.length;i++){ if (rs[i].k === movedKey) mine = rs[i]; }
+    if (!mine) return;
+    for (var j=0;j<rs.length;j++){
+      if (rs[j].k === movedKey) continue;
+      if (overlap(mine.r, rs[j].r)){ hit = true; break; }
+    }
+    if (!hit) return;
+    c[movedKey].x = Math.min(88, c[movedKey].x + 3);
+    if (c[movedKey].x >= 88) c[movedKey].y = Math.max(0, c[movedKey].y - 4);
+    applyCtrl();
+  }
+}
+var editing = false;
+function openEditor(){
+  if (!M){ M = newMatch(); M.running = false; }
+  go("match"); resize(); draw();
+  document.getElementById("screen-match").classList.add("editing");
+  editing = true; applyCtrl();
+}
+function toggleEdit(){
+  document.getElementById("screen-match").classList.remove("editing");
+  editing = false; saveCtrl(); go("settings");
+}
+function bindCtrlDrag(){
+  var keys = ["pad","pass","shoot","through","sprint"];
+  for (var i=0;i<keys.length;i++){
+    (function(k){
+      var el = ctrlEl(k);
+      if (!el) return;
+      var dragging = false, startX = 0, startY = 0, sx = 0, sy = 0, box = null;
+      function down(e){
+        if (!editing) return;
+        e.preventDefault(); e.stopPropagation();
+        dragging = true;
+        var t = e.touches ? e.touches[0] : e;
+        startX = t.clientX; startY = t.clientY;
+        box = document.getElementById("ctrlArea").getBoundingClientRect();
+        var c = CTRL[orient()][k]; sx = c.x; sy = c.y;
+      }
+      function move(e){
+        if (!dragging || !editing) return;
+        e.preventDefault();
+        var t = e.touches ? e.touches[0] : e;
+        var c = CTRL[orient()][k];
+        c.x = Math.max(0, Math.min(92, sx + (t.clientX - startX)/box.width*100));
+        c.y = Math.max(0, Math.min(88, sy - (t.clientY - startY)/box.height*100));
+        applyCtrl();
+      }
+      function up(){ if (!dragging) return; dragging = false; resolveOverlap(k); saveCtrl(); }
+      el.addEventListener("touchstart", down, {passive:false});
+      el.addEventListener("touchmove", move, {passive:false});
+      el.addEventListener("touchend", up);
+      el.addEventListener("mousedown", down);
+      window.addEventListener("mousemove", move);
+      window.addEventListener("mouseup", up);
+    })(keys[i]);
+  }
+}
+window.addEventListener("resize", function(){ applyCtrl(); });
+window.addEventListener("orientationchange", function(){ setTimeout(applyCtrl, 250); });
+bindCtrlDrag();
+applyCtrl();
+if ((location.search.match(/screen=(\w+)/)||[])[1] === 'edit'){ openEditor(); }
 </script>
 </body>
 </html>
