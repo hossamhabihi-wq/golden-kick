@@ -1600,7 +1600,11 @@ if (_aimShot || _goalShot){
   setTimeout(function(){
     hideVS();
     if (_aimShot){ M.ball.owner = M.players[9]; startAim(); M.aim.t = 0.75; M.aim.power = 0.62; }
-    if (_goalShot){ M.ball.owner = null; M.ball.x = 54; M.ball.y = 2.2; M.ball.vx = 0; M.ball.vy = -46; }
+    if (_goalShot){
+      M.ball.owner = null; M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46;
+      for (var gi=0; gi<12 && M.running && !M.over; gi++) update(1/60);
+      draw();
+    }
   }, 1000);
 }
 if (q === "match"){
