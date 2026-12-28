@@ -523,7 +523,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
     <svg class="badge" id="badgeAway" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#9fb2d4"/>
       <path d="M20 6 33 10.5v14.6c0 7.6-5.6 13-13 15.5-7.4-2.5-13-7.9-13-15.5V10.5z" fill="#12233f"/>
       <path d="M20 12l5 3.6-1.9 5.9h-6.2L15 15.6z" fill="#9fb2d4"/></svg>
-    <div class="formation">4-3-3 ATTACK</div>
+    <div class="formation" onclick="cycleMatchFormation()" style="cursor:pointer">4-3-3 ATTACK</div>
   </div>
   <div class="canvaswrap">
     <canvas id="pitch"></canvas>
@@ -687,19 +687,18 @@ var KIT = [
   {shirt:"#f7cf5c", shirt2:"#ffe694", shorts:"#12294a", socks:"#f7cf5c", num:"#12294a"},
   {shirt:"#eef2ff", shirt2:"#ffffff", shorts:"#12233f", socks:"#eef2ff", num:"#12233f"}
 ];
-var LINEUP = [0,2,3,5,9,8];
-
+function pitchPos(y0){ return 152 - (89 - y0) * 1.55; }
 function teamPlayers(team){
-  var base = team === 0
-    ? [[50,150],[32,124],[68,124],[50,104],[30,84],[70,84]]
-    : [[50,10],[32,36],[68,36],[50,56],[30,76],[70,76]];
+  var f = FORMATIONS[GAME.formation] || FORMATIONS[0];
   var src = team === 0 ? SQUAD : AWAY;
   var out = [];
-  for (var i=0;i<base.length;i++){
-    var pl = src[LINEUP[i]];
+  for (var i=0;i<f.pos.length;i++){
+    var pl = src[i] || src[src.length-1];
+    var px = f.pos[i][0], py = pitchPos(f.pos[i][1]);
+    if (team === 1){ px = 100 - px; py = 160 - py; }
     out.push({
-      team: team, gk: i===0, x: base[i][0], y: base[i][1], hx: base[i][0], hy: base[i][1],
-      vx:0, vy:0, num: pl.no, no: pl.no, name: pl.n, pos: pl.p,
+      team: team, gk: i===0, x: px, y: py, hx: px, hy: py,
+      vx:0, vy:0, num: pl.no, no: pl.no, name: pl.n, pos: pl.p, slot: f.sl[i],
       skin: pl.skin, hair: pl.hair, cool: 0, phase: Math.random()*6.28
     });
   }
@@ -710,7 +709,7 @@ function newMatch(){
   var ps = teamPlayers(0).concat(teamPlayers(1));
   return {
     t: 180, running: true, over: false, score: [0,0], shots: [0,0],
-    players: ps, ball: {x:50,y:80,vx:0,vy:0,owner:ps[5]}, kickTeam: 0,
+    players: ps, ball: {x:50,y:80,vx:0,vy:0,owner:ps[6]}, kickTeam: 0,
     ctrl: 4, stick: {active:false, dx:0, dy:0},
     sprint: false, stam: 1, pause: 0, last: 0, spin: 0
   };
@@ -724,12 +723,13 @@ function posGroupOf(p){
   if (p === "CM" || p === "CDM" || p === "CAM" || p === "LM" || p === "RM" || p === "MF") return "MID";
   return "FWD";
 }
-function pickXI(ci){
+function pickXI(ci, slots){
   var c = CLUBS[ci];
   var pool = (c && c.squad) ? c.squad.slice() : [];
   var used = {}, out = [];
-  for (var i=0;i<XIORDER.length;i++){
-    var want = XIORDER[i], pick = null, best = -1, k;
+  var order = slots || XIORDER;
+  for (var i=0;i<order.length;i++){
+    var want = order[i], pick = null, best = -1, k;
     for (k=0;k<pool.length;k++){
       if (used[k]) continue;
       if (pool[k].p === want && pool[k].ovr > best){ best = pool[k].ovr; pick = k; }
@@ -755,8 +755,9 @@ function setClubs(my, opp){
   if (!CLUBS[my]) return;
   if (!CLUBS[opp] || opp === my) opp = (my + 1) % CLUBS.length;
   MYCLUB = my; OPPCLUB = opp;
-  SQUAD = pickXI(my);
-  AWAY = pickXI(opp);
+  var fsl = (FORMATIONS[GAME.formation] || FORMATIONS[0]).sl;
+  SQUAD = pickXI(my, fsl);
+  AWAY = pickXI(opp, fsl);
   var h = CLUBS[my], a = CLUBS[opp];
   var aShirt = a.c1;
   if (aShirt.toLowerCase() === h.c1.toLowerCase()) aShirt = a.c2;
@@ -781,6 +782,21 @@ function playAsClub(ci){
   saveGame();
   startMatch();
 }
+function cycleMatchFormation(){
+  GAME.formation = (GAME.formation + 1) % FORMATIONS.length;
+  saveGame();
+  if (M){
+    var base = teamPlayers(0).concat(teamPlayers(1));
+    for (var i=0;i<M.players.length && i<base.length;i++){
+      M.players[i].x = base[i].hx; M.players[i].y = base[i].hy;
+      M.players[i].hx = base[i].hx; M.players[i].hy = base[i].hy;
+      M.players[i].vx = 0; M.players[i].vy = 0; M.players[i].cool = 0;
+    }
+  }
+  var el = document.querySelector(".formation");
+  if (el) el.textContent = FORMATIONS[GAME.formation].n + " ATTACK";
+  flash("Formation " + FORMATIONS[GAME.formation].n);
+}
 function startMatch(){
   M = newMatch();
   go("match");
@@ -788,6 +804,8 @@ function startMatch(){
   document.getElementById("scAway").textContent = "0";
   document.getElementById("clock").textContent = "3:00";
   document.getElementById("hint").classList.remove("on");
+  var fe = document.querySelector(".formation");
+  if (fe) fe.textContent = FORMATIONS[GAME.formation].n + " ATTACK";
   resize();
   M.last = performance.now();
   draw();
@@ -999,7 +1017,7 @@ function resetKickoff(){
     M.players[i].x = base[i].hx; M.players[i].y = base[i].hy;
     M.players[i].vx = 0; M.players[i].vy = 0; M.players[i].cool = 0;
   }
-  var starter = M.players[M.kickTeam === 0 ? 5 : 11];
+  var starter = M.players[M.kickTeam === 0 ? 6 : 17];
   starter.x = 50; starter.y = M.kickTeam === 0 ? 76 : 84;
   b.owner = starter;
   document.getElementById("hint").classList.remove("on");
@@ -1172,7 +1190,7 @@ function drawGoal(far){
 }
 function drawPlayer(p, isCtrl){
   var pr = proj(p.x,p.y);
-  var h = 30*pr.s, w = h*0.46;
+  var h = 27*pr.s, w = h*0.46;
   var x = pr.x, y = pr.y, k = KIT[p.team];
   var shirt = p.gk ? (p.team===0 ? "#2ecf9b" : "#ff9f43") : k.shirt;
   var shirt2 = p.gk ? (p.team===0 ? "#1ea87b" : "#e07f22") : k.shirt2;
@@ -1233,6 +1251,17 @@ function drawNameTag(p){
   ctx.fillStyle = "#ffe694"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
   ctx.fillText(label, pr.x, by + bh/2 + .5);
 }
+function drawSmallName(p){
+  var pr = proj(p.x,p.y);
+  var label = p.name.toUpperCase();
+  ctx.font = "700 7px system-ui,sans-serif";
+  var tw = ctx.measureText(label).width;
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.fillStyle = "rgba(6,14,26,.72)";
+  rrect(pr.x - tw/2 - 3, pr.y + 4, tw + 6, 11, 3); ctx.fill();
+  ctx.fillStyle = "#cfe0ff";
+  ctx.fillText(label, pr.x, pr.y + 10);
+}
 function drawBall(){
   var b = M.ball, pr = proj(b.x, b.y);
   var r = Math.max(3.2, 4.4*pr.s);
@@ -1276,7 +1305,17 @@ function draw(){
   }
   drawBall();
   var cp = M.players[M.ctrl];
-  if (cp) drawNameTag(cp);
+  if (cp){
+    drawNameTag(cp);
+    var mates = [];
+    for (var mi=0; mi<M.players.length; mi++){
+      var mq = M.players[mi];
+      if (mq.team !== 0 || mq === cp) continue;
+      mates.push({p: mq, d: dist(mq.x, mq.y, cp.x, cp.y)});
+    }
+    mates.sort(function(a,b){ return a.d - b.d; });
+    for (var mj=0; mj<mates.length && mj<2; mj++) drawSmallName(mates[mj].p);
+  }
   drawMinimap();
 }
 function loop(now){
@@ -1359,8 +1398,9 @@ try { var cv = JSON.parse(localStorage.getItem("goldenkick.cam")||"null"); if (c
 renderSquad(); renderBoard(); bindControls(); applyCam();
 document.getElementById("featPortrait").innerHTML = bustSVG(SQUAD[9], "#f7cf5c", "#0b1c38");
 var q = (location.search.match(/screen=(\w+)/) || [])[1];
+var _fm = parseInt((location.search.match(/form=(\d)/) || [])[1], 10);
 if (q === "match"){
-  setTimeout(startMatch, 700);
+  setTimeout(function(){ if (!isNaN(_fm)) GAME.formation = _fm % FORMATIONS.length; startMatch(); }, 700);
   var cm = parseInt((location.search.match(/cam=(\d)/) || [])[1] || "-1", 10);
   if (cm >= 0){ CAM.mode = cm; applyCam(); }
   var ff = parseInt((location.search.match(/ff=(\d+)/) || [])[1] || "0", 10);
@@ -1420,9 +1460,12 @@ var FREE_AGENTS = [
 var SAVEKEY = "goldenkick.save.v2";
 var GAME = { coins: 42000, gems: 120, formation: 0, round: 0, table: null, bought: [], squad: null };
 var FORMATIONS = [
-  {n:"4-3-3", pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[27,52],[50,57],[73,52],[20,25],[50,17],[80,25]]},
-  {n:"4-4-2", pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[18,50],[40,54],[60,54],[82,50],[38,20],[62,20]]},
-  {n:"3-5-2", pos:[[50,89],[26,74],[50,78],[74,74],[12,50],[34,54],[50,56],[66,54],[88,50],[38,20],[62,20]]}
+  {n:"4-3-3", sl:["GK","LB","CB","CB","RB","CM","CDM","CM","LW","ST","RW"],
+   pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[27,52],[50,57],[73,52],[20,25],[50,17],[80,25]]},
+  {n:"4-4-2", sl:["GK","LB","CB","CB","RB","LM","CM","CM","RM","ST","ST"],
+   pos:[[50,89],[14,73],[37,77],[63,77],[86,73],[18,50],[40,54],[60,54],[82,50],[38,20],[62,20]]},
+  {n:"3-5-2", sl:["GK","CB","CB","CB","LM","CM","CDM","CM","RM","ST","ST"],
+   pos:[[50,89],[26,74],[50,78],[74,74],[12,50],[34,54],[50,56],[66,54],[88,50],[38,20],[62,20]]}
 ];
 
 function loadGame(){
