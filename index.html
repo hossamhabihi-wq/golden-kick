@@ -950,7 +950,7 @@ function releaseShot(){
   var saveChance = 0.60 - corner*0.44 - power*0.20 + (kSkill - 78)*0.008;
   saveChance = Math.max(0.05, Math.min(0.86, saveChance));
   var saved = Math.random() < saveChance;
-  if (gk){ gk.dive = {x: tx, t: 0}; }
+  if (gk){ gk.dive = {x: tx, t: 0, dir: (tx >= gk.x ? 1 : -1)}; }
   kickBall(tx, Math.max(-4, ty), 62 + power*58);
   M.ball.saved = saved;
   sfxShot(power);
@@ -1096,16 +1096,26 @@ function update(dt){
       if (mag > 0.12){ ax = M.stick.dx/mag*spd; ay = M.stick.dy/mag*spd; }
     } else if (p.gk){
       var line = p.team === 0 ? PH-6 : 6;
-      if (p.dive && p.dive.t < 0.75){
+      var diving = false;
+      if (p.dive && p.dive.t < 1.0){
         p.dive.t += dt;
-        ax = (p.dive.x - p.x)*8; ay = (line - p.y)*3.4;
-        if (Math.abs(ax) > 38) ax = 38*Math.sign(ax);
+        diving = true;
+        if (p.dive.t < 0.14){
+          ax = 0; ay = (line - p.y)*4.2;
+        } else {
+          var push = Math.min(1, (p.dive.t - 0.14)/0.30);
+          ax = (p.dive.x - p.x)*(5 + push*7);
+          ay = (line - p.y)*4.2;
+          if (Math.abs(ax) > 44) ax = 44*Math.sign(ax);
+        }
       } else {
         var tx = Math.max(50-GOALW/2+2, Math.min(50+GOALW/2-2, b.x));
         ax = (tx - p.x)*2.4; ay = (line - p.y)*3.2;
       }
-      if (Math.abs(ax) > 22) ax = 22*Math.sign(ax);
-      if (Math.abs(ay) > 16) ay = 16*Math.sign(ay);
+      if (!diving){
+        if (Math.abs(ax) > 22) ax = 22*Math.sign(ax);
+        if (Math.abs(ay) > 16) ay = 16*Math.sign(ay);
+      }
     } else if (b.owner === p){
       ax = 0; ay = 0;
     } else {
@@ -1417,12 +1427,33 @@ function drawPlayer(p, isCtrl){
   var pr = proj(p.x,p.y);
   var h = 27*pr.s, w = h*0.46;
   var x = pr.x, y = pr.y, k = KIT[p.team];
+  var dv = (p.gk && p.dive && p.dive.t < 1.05) ? p.dive : null;
+  var dAng = 0, dLift = 0, dArms = 0;
+  if (dv){
+    var dtv = dv.t, ddir = dv.dir || 1;
+    if (dtv < 0.14){                       // crouch, load the legs
+      var c1 = dtv/0.14;
+      dAng = ddir*0.16*c1; dLift = -h*0.05*c1; dArms = 0.25*c1;
+    } else if (dtv < 0.52){                // push off and stretch
+      var c2 = (dtv-0.14)/0.38;
+      dAng = ddir*(0.16 + c2*1.06); dLift = -h*(0.05 + c2*0.40); dArms = 0.25 + c2*0.75;
+    } else if (dtv < 0.80){                // full stretch at the ball
+      var c3 = (dtv-0.52)/0.28;
+      dAng = ddir*1.22; dLift = -h*(0.45 - c3*0.06); dArms = 1;
+    } else {                               // land
+      var c4 = (dtv-0.80)/0.25;
+      dAng = ddir*1.22*(1-c4); dLift = -h*0.39*(1-c4); dArms = 1-c4;
+    }
+  }
   var shirt = p.gk ? (p.team===0 ? "#2ecf9b" : "#ff9f43") : k.shirt;
   var shirt2 = p.gk ? (p.team===0 ? "#1ea87b" : "#e07f22") : k.shirt2;
   var socks = p.gk ? "#0f2a3d" : k.socks;
-  // shadow
+  // shadow (stays flat on the pitch, widens as he leaves the ground)
   ctx.fillStyle = "rgba(0,0,0,.30)";
-  ctx.beginPath(); ctx.ellipse(x, y, w*0.62, w*0.24, 0, 0, 6.29); ctx.fill();
+  var shw = 1 + (dv ? Math.min(0.9, -dLift/h*1.4) : 0);
+  ctx.beginPath(); ctx.ellipse(x, y, w*0.62*shw, w*0.24*shw, 0, 0, 6.29); ctx.fill();
+  ctx.save();
+  if (dv){ ctx.translate(x, y + dLift); ctx.rotate(dAng); ctx.translate(-x, -y); }
   var sw = Math.sin(p.phase)*0.5;
   // legs
   ctx.lineCap = "round"; ctx.strokeStyle = socks; ctx.lineWidth = w*0.20;
@@ -1440,12 +1471,19 @@ function drawPlayer(p, isCtrl){
   ctx.fillStyle = g; rrect(x-w*0.31, y-h*0.80, w*0.62, h*0.32, w*0.10); ctx.fill();
   // sleeves + arms
   ctx.strokeStyle = shirt; ctx.lineWidth = w*0.17;
-  ctx.beginPath(); ctx.moveTo(x-w*0.30, y-h*0.74); ctx.lineTo(x-w*0.40, y-h*0.52-sw*w*0.10); ctx.stroke();
-  ctx.beginPath(); ctx.moveTo(x+w*0.30, y-h*0.74); ctx.lineTo(x+w*0.40, y-h*0.52+sw*w*0.10); ctx.stroke();
+  var lhx = x-w*0.40, lhy = y-h*0.52-sw*w*0.10;
+  var rhx = x+w*0.40, rhy = y-h*0.52+sw*w*0.10;
+  if (dv){
+    var ddir2 = dv.dir || 1;
+    lhx = x - w*0.14 + ddir2*w*0.30*dArms; lhy = y - h*(0.52 + 0.46*dArms);
+    rhx = x + w*0.14 + ddir2*w*0.30*dArms; rhy = y - h*(0.52 + 0.52*dArms);
+  }
+  ctx.beginPath(); ctx.moveTo(x-w*0.30, y-h*0.74); ctx.lineTo(lhx, lhy); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(x+w*0.30, y-h*0.74); ctx.lineTo(rhx, rhy); ctx.stroke();
   // hands / gloves
   ctx.fillStyle = p.gk ? "#e8ff6a" : p.skin;
-  ctx.beginPath(); ctx.arc(x-w*0.40, y-h*0.50-sw*w*0.10, w*0.10, 0, 6.29); ctx.fill();
-  ctx.beginPath(); ctx.arc(x+w*0.40, y-h*0.50+sw*w*0.10, w*0.10, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(lhx, lhy, w*0.11, 0, 6.29); ctx.fill();
+  ctx.beginPath(); ctx.arc(rhx, rhy, w*0.11, 0, 6.29); ctx.fill();
   // head + hair
   ctx.fillStyle = p.skin;
   ctx.beginPath(); ctx.arc(x, y-h*0.87, w*0.21, 0, 6.29); ctx.fill();
@@ -1464,6 +1502,7 @@ function drawPlayer(p, isCtrl){
     ctx.beginPath(); ctx.moveTo(x, y-h*1.12); ctx.lineTo(x-w*0.16, y-h*1.28); ctx.lineTo(x+w*0.16, y-h*1.28);
     ctx.closePath(); ctx.fill();
   }
+  if (dv) ctx.restore();
 }
 function drawNameTag(p){
   var pr = proj(p.x,p.y);
@@ -1722,29 +1761,12 @@ function chalEnd(gf, ga){
 renderSquad(); renderBoard(); bindControls(); applyCam();
 document.getElementById("featPortrait").innerHTML = bustSVG(SQUAD[9], "#f7cf5c", "#0b1c38");
 var q = (location.search.match(/screen=(\w+)/) || [])[1];
-var _fm = parseInt((location.search.match(/form=(\d)/) || [])[1], 10);
-if (/vs=hold/.test(location.search)) VS.hold = true;
-var _aimShot = /aim=1/.test(location.search), _goalShot = /goal=1/.test(location.search);
-if (_aimShot || _goalShot){
-  setTimeout(function(){
-    hideVS();
-    if (_aimShot){ M.ball.owner = M.players[9]; startAim(); M.aim.t = 0.75; M.aim.power = 0.62; }
-    if (_goalShot){
-      M.ball.owner = null; M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46;
-      for (var gi=0; gi<12 && M.running && !M.over; gi++) update(1/60);
-      draw();
-    }
-  }, 1000);
-}
+
 if (q === "match"){
-  setTimeout(function(){ if (!isNaN(_fm)) GAME.formation = _fm % FORMATIONS.length; startMatch(); }, 700);
+  setTimeout(function(){  startMatch(); }, 700);
   var cm = parseInt((location.search.match(/cam=(\d)/) || [])[1] || "-1", 10);
   if (cm >= 0){ CAM.mode = cm; applyCam(); }
-  var ff = parseInt((location.search.match(/ff=(\d+)/) || [])[1] || "0", 10);
-  if (ff > 0){
-    for (var fi=0; fi<ff*60 && M.running; fi++) update(1/60);
-    M.last = performance.now(); draw();
-  }
+  
 } else if (q === "squad"){ go("squad"); }
 else if (q === "challenges"){ setTimeout(function(){ go("challenges"); }, 300); }
 else if (q === "league" || q === "standings" || q === "transfers" || q === "settings"){ go(q); }
@@ -2126,40 +2148,7 @@ window.addEventListener("orientationchange", function(){ setTimeout(applyCtrl, 2
 bindCtrlDrag();
 applyCtrl();
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'edit'){ openEditor(); }
-var _ch = (location.search.match(/chal=(\w+)/)||[])[1];
-if (_ch){
-  var _scm = location.search.match(/sc=(\d+)-(\d+)/);
-  var _ff  = /ff=1/.test(location.search);
-  var _g3  = parseInt((location.search.match(/g3=(\d+)/)||[])[1] || "0", 10);
-  var _stay = /stay=1/.test(location.search);
-  function _dbgGoal(){
-    if (!M) return;
-    M.pause = 0; M.ball.saved = false; M.ball.owner = null;
-    M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46;
-    M.ball.fromLong = /ln=1/.test(location.search);
-    for (var i=0; i<12 && M.running && !M.over; i++) update(1/60);
-  }
-  setTimeout(function(){
-    startChallenge(_ch);
-    setTimeout(function(){
-      if (!M) return;
-      hideVS();
-      if (_scm){
-        M.score[0] = +_scm[1]; M.score[1] = +_scm[2];
-        document.getElementById("scHome").textContent = M.score[0];
-        document.getElementById("scAway").textContent = M.score[1];
-      }
-      for (var k=0; k<_g3 && !M.over; k++) _dbgGoal();
-      if (/g=1/.test(location.search)) _dbgGoal();
-      if (_ff){
-        M.pause = 0; M.t = 0.001;
-        for (var j=0; j<6 && !M.over; j++) update(1/60);
-        if (!_stay) setTimeout(function(){ go("challenges"); }, 60);
-      }
-      draw();
-    }, 900);
-  }, 500);
-}
+
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'club'){ var ci=parseInt((location.search.match(/i=(\d+)/)||[])[1]||'0',10); setTimeout(function(){ openClub(ci); }, 400); }
 </script>
 <script>
