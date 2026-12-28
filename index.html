@@ -444,6 +444,7 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
     <div style="flex:1"><div class="name" id="clubName">CLUB</div><div class="sub" id="clubSub">SQUAD</div></div>
     <div class="pill"><i class="dot"></i><span id="clubOvr">OVR</span></div>
   </div>
+  <div style="padding:0 16px 10px"><button class="btn" id="clubPlay" onclick="playAsClub(clubIdx)">PLAY A MATCH WITH THIS CLUB</button></div>
   <div class="csquad" id="clubBody"></div>
 </section>
 
@@ -511,15 +512,15 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 <!-- ================= MATCH ================= -->
 <section class="screen" id="screen-match">
   <div class="sbar">
-    <svg class="badge" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#f7cf5c"/>
+    <svg class="badge" id="badgeHome" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#f7cf5c"/>
       <path d="M20 6 33 10.5v14.6c0 7.6-5.6 13-13 15.5-7.4-2.5-13-7.9-13-15.5V10.5z" fill="#0b1c38"/>
       <path d="M20 13l4.5 3.4-1.7 5.4h-5.6L15.5 16.4z" fill="#f7cf5c"/></svg>
-    <div class="code">HOS</div>
+    <div class="code" id="codeHome">ALH</div>
     <div class="sc" id="scHome">0</div>
     <div class="clock" id="clock">3:00</div>
     <div class="sc" id="scAway">0</div>
-    <div class="code">NOR</div>
-    <svg class="badge" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#9fb2d4"/>
+    <div class="code" id="codeAway">ZAM</div>
+    <svg class="badge" id="badgeAway" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#9fb2d4"/>
       <path d="M20 6 33 10.5v14.6c0 7.6-5.6 13-13 15.5-7.4-2.5-13-7.9-13-15.5V10.5z" fill="#12233f"/>
       <path d="M20 12l5 3.6-1.9 5.9h-6.2L15 15.6z" fill="#9fb2d4"/></svg>
     <div class="formation">4-3-3 ATTACK</div>
@@ -715,6 +716,71 @@ function newMatch(){
   };
 }
 
+var MYCLUB = 0, OPPCLUB = 1;
+var XIORDER = ["GK","RB","CB","CB","LB","CDM","CM","CAM","RW","ST","LW"];
+function posGroupOf(p){
+  if (p === "GK") return "GK";
+  if (p === "CB" || p === "LB" || p === "RB" || p === "LWB" || p === "RWB" || p === "DF") return "DEF";
+  if (p === "CM" || p === "CDM" || p === "CAM" || p === "LM" || p === "RM" || p === "MF") return "MID";
+  return "FWD";
+}
+function pickXI(ci){
+  var c = CLUBS[ci];
+  var pool = (c && c.squad) ? c.squad.slice() : [];
+  var used = {}, out = [];
+  for (var i=0;i<XIORDER.length;i++){
+    var want = XIORDER[i], pick = null, best = -1, k;
+    for (k=0;k<pool.length;k++){
+      if (used[k]) continue;
+      if (pool[k].p === want && pool[k].ovr > best){ best = pool[k].ovr; pick = k; }
+    }
+    if (pick === null){
+      var grp = posGroupOf(want);
+      for (k=0;k<pool.length;k++){
+        if (used[k]) continue;
+        if (posGroupOf(pool[k].p) === grp && pool[k].ovr > best){ best = pool[k].ovr; pick = k; }
+      }
+    }
+    if (pick === null){
+      for (k=0;k<pool.length;k++){ if (!used[k] && (pick === null || pool[k].ovr > best)){ best = pool[k].ovr; pick = k; } }
+    }
+    if (pick === null) break;
+    used[pick] = 1;
+    var p = pool[pick];
+    out.push({n:p.n, p:p.p, r:p.ovr, no:(p.no || (i+1)), skin:p.skin || "#c98b5e", hair:p.hair || "#1b1310"});
+  }
+  return out.length ? out : SQUAD;
+}
+function setClubs(my, opp){
+  if (!CLUBS[my]) return;
+  if (!CLUBS[opp] || opp === my) opp = (my + 1) % CLUBS.length;
+  MYCLUB = my; OPPCLUB = opp;
+  SQUAD = pickXI(my);
+  AWAY = pickXI(opp);
+  var h = CLUBS[my], a = CLUBS[opp];
+  var aShirt = a.c1;
+  if (aShirt.toLowerCase() === h.c1.toLowerCase()) aShirt = a.c2;
+  KIT[0] = {shirt:h.c1, shirt2:h.c2, shorts:h.c2, socks:h.c1, num:"#0b1730"};
+  KIT[1] = {shirt:aShirt, shirt2:a.c2, shorts:a.c2, socks:aShirt, num:"#0b1730"};
+  var ch = document.getElementById("codeHome"); if (ch) ch.textContent = h.short;
+  var ca = document.getElementById("codeAway"); if (ca) ca.textContent = a.short;
+  var bh = document.getElementById("badgeHome"); if (bh){ bh.innerHTML = clubCrestInner(h.c1, h.c2); }
+  var ba = document.getElementById("badgeAway"); if (ba){ ba.innerHTML = clubCrestInner(a.c2, a.c1); }
+  OVR = Math.round(SQUAD.reduce(function(x,y){return x+y.r;},0)/SQUAD.length);
+  if (window.renderSquad) renderSquad();
+}
+function clubCrestInner(c1, c2){
+  return '<path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="'+c1+'"/>'
+    + '<path d="M20 6 33 10.5v14.6c0 7.6-5.6 13-13 15.5-7.4-2.5-13-7.9-13-15.5V10.5z" fill="'+c2+'" opacity=".25"/>'
+    + '<path d="M20 13l4.5 3.4-1.7 5.4h-5.6L15.5 16.4z" fill="'+c2+'"/>';
+}
+function playAsClub(ci){
+  var opp = (ci + 1 + Math.floor(Math.random() * (CLUBS.length - 1))) % CLUBS.length;
+  setClubs(ci, opp);
+  GAME.myClub = ci;
+  saveGame();
+  startMatch();
+}
 function startMatch(){
   M = newMatch();
   go("match");
@@ -1294,7 +1360,7 @@ renderSquad(); renderBoard(); bindControls(); applyCam();
 document.getElementById("featPortrait").innerHTML = bustSVG(SQUAD[9], "#f7cf5c", "#0b1c38");
 var q = (location.search.match(/screen=(\w+)/) || [])[1];
 if (q === "match"){
-  startMatch();
+  setTimeout(startMatch, 700);
   var cm = parseInt((location.search.match(/cam=(\d)/) || [])[1] || "-1", 10);
   if (cm >= 0){ CAM.mode = cm; applyCam(); }
   var ff = parseInt((location.search.match(/ff=(\d+)/) || [])[1] || "0", 10);
@@ -1695,6 +1761,7 @@ function loadDB(){
                    verified:c.verified, source:c.source, updated:c.updated, id:c.id});
     }
     CLUBS = mapped;
+    setClubs(GAME.myClub || 0, (GAME.myClub || 0) === 0 ? 1 : 0);
     renderLeague(); renderStandings();
     if (current === "club") renderClub();
     if (current === "transfers") renderTransfers();
