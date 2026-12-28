@@ -173,6 +173,22 @@ body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica N
 canvas{width:100%;height:100%;display:block;touch-action:none}
 .camBtn{position:absolute;left:8px;top:8px;font-size:8.5px;font-weight:900;letter-spacing:1px;color:#ffe694;
   background:rgba(6,14,26,.72);border:1px solid rgba(247,207,92,.5);border-radius:6px;padding:5px 8px;z-index:5}
+#vsIntro{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:16px;
+  background:radial-gradient(circle at 50% 32%,#13294c 0%,#070d1a 68%,#04070e 100%)}
+#vsIntro.on{display:flex}
+#vsIntro .row{display:flex;align-items:center;gap:16px}
+#vsIntro .side{display:flex;flex-direction:column;align-items:center;gap:9px;width:100px}
+#vsIntro .side svg{width:62px;height:72px;filter:drop-shadow(0 6px 16px rgba(0,0,0,.55))}
+#vsIntro .side b{font-size:10.5px;font-weight:900;letter-spacing:1.2px;text-align:center;color:#eef2ff}
+#vsIntro .vs{font-size:24px;font-weight:900;letter-spacing:3px;color:#f7cf5c;text-shadow:0 0 18px rgba(247,207,92,.5)}
+#vsIntro .count{font-size:58px;font-weight:900;color:#ffffff;line-height:1;letter-spacing:2px}
+#vsIntro .count.kick{font-size:26px;color:#f7cf5c;letter-spacing:5px}
+#vsIntro .vsTop{position:absolute;top:34px;left:0;right:0;text-align:center;font-size:10px;font-weight:900;
+  letter-spacing:3px;color:#f7cf5c;opacity:.9}
+#vsIntro .side i{font-style:normal;font-size:9px;font-weight:900;color:#9db0d4;letter-spacing:1px;
+  background:rgba(255,255,255,.07);border-radius:20px;padding:2px 9px}
+#vsIntro .tap{position:absolute;bottom:26px;left:0;right:0;text-align:center;font-size:9px;font-weight:800;
+  letter-spacing:1.6px;color:#7e92b6}
 .hint{position:absolute;left:0;right:0;top:40%;text-align:center;font-size:22px;font-weight:900;letter-spacing:4px;
   color:#fff;opacity:0;transition:opacity .18s;pointer-events:none;text-shadow:0 3px 16px #000}
 .hint.on{opacity:1}
@@ -510,6 +526,16 @@ canvas{width:100%;height:100%;display:block;touch-action:none}
 </div></div>
 
 <!-- ================= MATCH ================= -->
+<div id="vsIntro" onclick="hideVS()">
+  <div class="vsTop">QUICK MATCH</div>
+  <div class="row">
+    <div class="side"><svg id="vsHome" viewBox="0 0 40 46"></svg><b id="vsHomeName">HOME</b><i id="vsHomeOvr">OVR</i></div>
+    <div class="vs">VS</div>
+    <div class="side"><svg id="vsAway" viewBox="0 0 40 46"></svg><b id="vsAwayName">AWAY</b><i id="vsAwayOvr">OVR</i></div>
+  </div>
+  <div class="count" id="vsCount">3</div>
+  <div class="tap">TAP TO SKIP</div>
+</div>
 <section class="screen" id="screen-match">
   <div class="sbar">
     <svg class="badge" id="badgeHome" viewBox="0 0 40 46"><path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="#f7cf5c"/>
@@ -766,9 +792,51 @@ function setClubs(my, opp){
   var ch = document.getElementById("codeHome"); if (ch) ch.textContent = h.short;
   var ca = document.getElementById("codeAway"); if (ca) ca.textContent = a.short;
   var bh = document.getElementById("badgeHome"); if (bh){ bh.innerHTML = clubCrestInner(h.c1, h.c2); }
-  var ba = document.getElementById("badgeAway"); if (ba){ ba.innerHTML = clubCrestInner(a.c2, a.c1); }
+  var ba = document.getElementById("badgeAway"); if (ba){ ba.innerHTML = clubCrestInner(awayFill(a,h), awayStar(a,h)); }
   OVR = Math.round(SQUAD.reduce(function(x,y){return x+y.r;},0)/SQUAD.length);
   if (window.renderSquad) renderSquad();
+}
+function awayFill(a, h){
+  var f = a.c1;
+  if (f.toLowerCase() === h.c1.toLowerCase()) f = a.c2;
+  return f;
+}
+function awayStar(a, h){
+  var f = awayFill(a, h);
+  return f.toLowerCase() === a.c1.toLowerCase() ? a.c2 : a.c1;
+}
+var VS = {on:false, step:3, hold:false, timer:null};
+function showVS(){
+  var h = CLUBS[MYCLUB] || {n:"HOME", c1:"#f7cf5c", c2:"#0b1c38"};
+  var a = CLUBS[OPPCLUB] || {n:"AWAY", c1:"#eef2ff", c2:"#12233f"};
+  document.getElementById("vsHome").innerHTML = clubCrestInner(h.c1, h.c2);
+  document.getElementById("vsAway").innerHTML = clubCrestInner(awayFill(a,h), awayStar(a,h));
+  document.getElementById("vsHomeName").textContent = (h.n || "").toUpperCase();
+  document.getElementById("vsAwayName").textContent = (a.n || "").toUpperCase();
+  document.getElementById("vsHomeOvr").textContent = "OVR " + (h.r || "-");
+  document.getElementById("vsAwayOvr").textContent = "OVR " + (a.r || "-");
+  var c = document.getElementById("vsCount");
+  c.textContent = "3"; c.classList.remove("kick");
+  document.getElementById("vsIntro").classList.add("on");
+  VS.on = true; VS.step = 3;
+  if (M) M.pause = 9999;
+  clearInterval(VS.timer);
+  if (VS.hold) return;
+  VS.timer = setInterval(function(){
+    VS.step--;
+    var el = document.getElementById("vsCount");
+    if (!el) return;
+    if (VS.step > 0){ el.textContent = String(VS.step); }
+    else if (VS.step === 0){ el.textContent = "KICK OFF"; el.classList.add("kick"); }
+    else { hideVS(); }
+  }, 800);
+}
+function hideVS(){
+  clearInterval(VS.timer); VS.timer = null;
+  var el = document.getElementById("vsIntro");
+  if (el) el.classList.remove("on");
+  VS.on = false;
+  if (M) M.pause = 0;
 }
 function clubCrestInner(c1, c2){
   return '<path d="M20 1 38 7v18c0 10-8 17-18 20C10 42 2 35 2 25V7z" fill="'+c1+'"/>'
@@ -806,6 +874,7 @@ function startMatch(){
   document.getElementById("hint").classList.remove("on");
   var fe = document.querySelector(".formation");
   if (fe) fe.textContent = FORMATIONS[GAME.formation].n + " ATTACK";
+  showVS();
   resize();
   M.last = performance.now();
   draw();
@@ -1399,6 +1468,7 @@ renderSquad(); renderBoard(); bindControls(); applyCam();
 document.getElementById("featPortrait").innerHTML = bustSVG(SQUAD[9], "#f7cf5c", "#0b1c38");
 var q = (location.search.match(/screen=(\w+)/) || [])[1];
 var _fm = parseInt((location.search.match(/form=(\d)/) || [])[1], 10);
+if (/vs=hold/.test(location.search)) VS.hold = true;
 if (q === "match"){
   setTimeout(function(){ if (!isNaN(_fm)) GAME.formation = _fm % FORMATIONS.length; startMatch(); }, 700);
   var cm = parseInt((location.search.match(/cam=(\d)/) || [])[1] || "-1", 10);
