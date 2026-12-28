@@ -2128,11 +2128,37 @@ applyCtrl();
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'edit'){ openEditor(); }
 var _ch = (location.search.match(/chal=(\w+)/)||[])[1];
 if (_ch){
-  setTimeout(function(){ startChallenge(_ch); }, 600);
-  if (/g=1/.test(location.search)){
-    setTimeout(function(){ if (M){ hideVS(); M.ball.owner = null; M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46; M.ball.fromLong = /ln=1/.test(location.search);
-      for (var gi=0; gi<12 && M.running; gi++) update(1/60); draw(); } }, 1400);
+  var _scm = location.search.match(/sc=(\d+)-(\d+)/);
+  var _ff  = /ff=1/.test(location.search);
+  var _g3  = parseInt((location.search.match(/g3=(\d+)/)||[])[1] || "0", 10);
+  var _stay = /stay=1/.test(location.search);
+  function _dbgGoal(){
+    if (!M) return;
+    M.pause = 0; M.ball.saved = false; M.ball.owner = null;
+    M.ball.x = 54; M.ball.y = 3.2; M.ball.vx = 0; M.ball.vy = -46;
+    M.ball.fromLong = /ln=1/.test(location.search);
+    for (var i=0; i<12 && M.running && !M.over; i++) update(1/60);
   }
+  setTimeout(function(){
+    startChallenge(_ch);
+    setTimeout(function(){
+      if (!M) return;
+      hideVS();
+      if (_scm){
+        M.score[0] = +_scm[1]; M.score[1] = +_scm[2];
+        document.getElementById("scHome").textContent = M.score[0];
+        document.getElementById("scAway").textContent = M.score[1];
+      }
+      for (var k=0; k<_g3 && !M.over; k++) _dbgGoal();
+      if (/g=1/.test(location.search)) _dbgGoal();
+      if (_ff){
+        M.pause = 0; M.t = 0.001;
+        for (var j=0; j<6 && !M.over; j++) update(1/60);
+        if (!_stay) setTimeout(function(){ go("challenges"); }, 60);
+      }
+      draw();
+    }, 900);
+  }, 500);
 }
 if ((location.search.match(/screen=(\w+)/)||[])[1] === 'club'){ var ci=parseInt((location.search.match(/i=(\d+)/)||[])[1]||'0',10); setTimeout(function(){ openClub(ci); }, 400); }
 </script>
